@@ -1,0 +1,3241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Survie en Master d'Éco — Mini-RPG Rétro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-pixel: 'Silkscreen', 'Courier New', Courier, monospace;
+      --font-mono: 'IBM Plex Mono', 'Courier New', Courier, monospace;
+      --font-vt: 'VT323', 'Courier New', Courier, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-mono);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* =====================================================================
+       BODY & THEME BACKGROUNDS
+       ===================================================================== */
+    body.theme-gb {
+      background:
+        radial-gradient(circle at 20% 15%, #373942 0%, #1d1e24 65%, #121318 100%);
+      color: #0f380f;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 12px 28px;
+      min-height: 100vh;
+    }
+
+    body.theme-tty {
+      background:
+        radial-gradient(circle at 50% 35%, #0d190f 0%, #060b07 70%, #020503 100%);
+      color: #33ff66;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 12px 28px;
+      min-height: 100vh;
+    }
+
+    /* =====================================================================
+       QUICK TOP UTILITY STRIP (always accessible in both themes)
+       ===================================================================== */
+    .top-utility {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      z-index: 10;
+    }
+
+    body.theme-gb .top-utility {
+      max-width: 580px;
+      color: #cfd2da;
+    }
+
+    body.theme-tty .top-utility {
+      max-width: 780px;
+      color: #33ff66;
+    }
+
+    .util-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .util-btn {
+      appearance: none;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 4px;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .util-btn:active {
+      transform: translateY(1px);
+    }
+
+    body.theme-gb .util-btn {
+      background: #2d3039;
+      color: #e2e4ea;
+      border: 1px solid #555966;
+      box-shadow: 0 2px 0 #15171c;
+    }
+
+    body.theme-gb .util-btn:hover {
+      background: #3c404c;
+    }
+
+    body.theme-tty .util-btn {
+      background: #0a140c;
+      color: #33ff66;
+      border: 1px solid #1e6e34;
+      box-shadow: 0 0 8px rgba(51, 255, 102, 0.12);
+    }
+
+    body.theme-tty .util-btn:hover {
+      background: #122817;
+      border-color: #33ff66;
+    }
+
+    /* =====================================================================
+       CONSOLE / SHELL WRAPPER
+       ===================================================================== */
+    .console-shell {
+      width: 100%;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    /* ---------------- GAME BOY DMG-01 SHELL ---------------- */
+    body.theme-gb .console-shell {
+      max-width: 580px;
+      background: linear-gradient(160deg, #dfddd7 0%, #cac7be 55%, #b5b1a7 100%);
+      border-radius: 18px 18px 54px 18px;
+      padding: 18px 20px 24px;
+      border: 3px solid #969288;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.65),
+        inset 0 2px 4px rgba(255, 255, 255, 0.7),
+        inset 0 -6px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .gb-top-grooves {
+      display: none;
+    }
+
+    body.theme-gb .gb-top-grooves {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 0 6px;
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      color: #747169;
+      letter-spacing: 0.08em;
+    }
+
+    .gb-groove-line {
+      flex: 1;
+      height: 3px;
+      margin: 0 10px;
+      border-top: 1px solid #9f9b91;
+      border-bottom: 1px solid #efede7;
+    }
+
+    /* Bezel around LCD */
+    body.theme-gb .screen-bezel {
+      background: #555760;
+      border-radius: 12px 12px 34px 12px;
+      padding: 14px 16px 18px;
+      border: 2px solid #3c3e45;
+      box-shadow:
+        inset 0 3px 6px rgba(0, 0, 0, 0.55),
+        0 2px 0 rgba(255, 255, 255, 0.45);
+      position: relative;
+    }
+
+    .bezel-header {
+      display: none;
+    }
+
+    body.theme-gb .bezel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      color: #c5c7cf;
+    }
+
+    .bezel-lines {
+      flex: 1;
+      height: 6px;
+      margin: 0 8px;
+      background: linear-gradient(
+        to bottom,
+        #7f325d 0px,
+        #7f325d 2px,
+        transparent 2px,
+        transparent 4px,
+        #32427a 4px,
+        #32427a 6px
+      );
+    }
+
+    .bezel-body-row {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .battery-col {
+      display: none;
+    }
+
+    body.theme-gb .battery-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      flex-shrink: 0;
+      gap: 5px;
+    }
+
+    .battery-led {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ff2b2b;
+      box-shadow: 0 0 8px #ff3b3b, 0 0 2px #fff;
+      animation: ledPulse 2.4s infinite ease-in-out;
+    }
+
+    .battery-label {
+      font-size: 7px;
+      font-weight: 700;
+      color: #b7b9c2;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      letter-spacing: 0.1em;
+    }
+
+    @keyframes ledPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+
+    /* ---------------- LINUX TERMINAL SHELL ---------------- */
+    body.theme-tty .console-shell {
+      max-width: 780px;
+      background: #070d08;
+      border: 2px solid #22883f;
+      border-radius: 8px;
+      box-shadow:
+        0 0 36px rgba(51, 255, 102, 0.16),
+        inset 0 0 32px rgba(0, 20, 5, 0.8);
+      overflow: hidden;
+    }
+
+    .tty-titlebar {
+      display: none;
+    }
+
+    body.theme-tty .tty-titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #0e1c11;
+      border-bottom: 1px solid #1e6e34;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #6df992;
+    }
+
+    .tty-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .tty-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .tty-dot.r { background: #ff5f56; }
+    .tty-dot.y { background: #ffbd2e; }
+    .tty-dot.g { background: #27c93f; }
+
+    /* =====================================================================
+       LCD / CRT VIEWPORT
+       ===================================================================== */
+    .viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.theme-gb .viewport {
+      background: #9bbc0f;
+      color: #0f380f;
+      border: 3px solid #263619;
+      border-radius: 4px;
+      box-shadow: inset 0 4px 12px rgba(15, 56, 15, 0.35);
+      min-height: 460px;
+      padding: 12px 13px;
+    }
+
+    /* Subtle Game Boy LCD pixel grid */
+    body.theme-gb .viewport::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(15, 56, 15, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 56, 15, 0.045) 1px, transparent 1px);
+      background-size: 3px 3px;
+      z-index: 2;
+    }
+
+    body.theme-tty .viewport {
+      background: #081009;
+      color: #33ff66;
+      min-height: 470px;
+      padding: 16px 20px 20px;
+      text-shadow: 0 0 6px rgba(51, 255, 102, 0.35);
+    }
+
+    /* Subtle CRT scanlines */
+    body.theme-tty .viewport::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.22) 3px,
+        rgba(0, 0, 0, 0.22) 4px
+      );
+      z-index: 2;
+    }
+
+    .viewport-inner {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      min-height: 432px;
+    }
+
+    /* =====================================================================
+       THEME-AGNOSTIC SEMANTIC TOKENS
+       ===================================================================== */
+    body.theme-gb {
+      --bg-surface: #8bac0f;
+      --bg-card: #9bbc0f;
+      --bg-invert: #0f380f;
+      --fg-invert: #9bbc0f;
+      --fg-main: #0f380f;
+      --fg-muted: #306230;
+      --border-main: #0f380f;
+      --border-soft: #306230;
+      --warn-fg: #0f380f;
+      --warn-bg: #8bac0f;
+      --crit-fg: #9bbc0f;
+      --crit-bg: #0f380f;
+      --good-fg: #0f380f;
+      --bad-fg: #0f380f;
+    }
+
+    body.theme-tty {
+      --bg-surface: #0c1a0f;
+      --bg-card: #08120a;
+      --bg-invert: #33ff66;
+      --fg-invert: #061008;
+      --fg-main: #33ff66;
+      --fg-muted: #1da646;
+      --border-main: #33ff66;
+      --border-soft: #1b6631;
+      --warn-fg: #ffb000;
+      --warn-bg: #241900;
+      --crit-fg: #ff5252;
+      --crit-bg: #2b0a0a;
+      --good-fg: #5cff8a;
+      --bad-fg: #ff5c5c;
+    }
+
+    /* =====================================================================
+       GAME BOY BRANDING & PHYSICAL CONTROLS
+       ===================================================================== */
+    .gb-brand-row {
+      display: none;
+    }
+
+    body.theme-gb .gb-brand-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin: 10px 4px 14px;
+      color: #2b3578;
+    }
+
+    .gb-brand-main {
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .gb-brand-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-style: italic;
+      font-weight: 700;
+    }
+
+    .gb-controls {
+      display: none;
+    }
+
+    body.theme-gb .gb-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 4px 6px 2px;
+      user-select: none;
+    }
+
+    .gb-controls-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* D-Pad */
+    .dpad {
+      position: relative;
+      width: 102px;
+      height: 102px;
+      flex-shrink: 0;
+    }
+
+    .dpad-btn {
+      position: absolute;
+      background: #23252a;
+      border: 2px solid #121317;
+      color: #777b86;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #0f1014;
+    }
+
+    .dpad-btn:active {
+      transform: translateY(1px);
+      background: #17181c;
+    }
+
+    .dpad-up    { top: 0;    left: 34px; width: 34px; height: 36px; border-radius: 5px 5px 0 0; }
+    .dpad-down  { bottom: 0; left: 34px; width: 34px; height: 36px; border-radius: 0 0 5px 5px; }
+    .dpad-left  { top: 34px; left: 0;    width: 36px; height: 34px; border-radius: 5px 0 0 5px; }
+    .dpad-right { top: 34px; right: 0;   width: 36px; height: 34px; border-radius: 0 5px 5px 0; }
+
+    .dpad-center {
+      position: absolute;
+      top: 34px;
+      left: 34px;
+      width: 34px;
+      height: 34px;
+      background: #23252a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .dpad-center::after {
+      content: "";
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #18191d 0%, #2a2c32 100%);
+    }
+
+    /* Center hint badge */
+    .gb-pad-hint {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #5e5b54;
+      text-align: center;
+      line-height: 1.4;
+      max-width: 160px;
+    }
+
+    /* A / B buttons */
+    .ab-cluster {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transform: rotate(-22deg);
+      margin-right: 6px;
+    }
+
+    .ab-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ab-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #b4316e 0%, #861d4e 75%, #5f1135 100%);
+      border: 2px solid #480c27;
+      box-shadow:
+        0 4px 0 #37091e,
+        inset 0 2px 3px rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      color: rgba(255,255,255,0.85);
+      font-family: var(--font-pixel);
+      font-size: 11px;
+    }
+
+    .ab-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #37091e;
+    }
+
+    .ab-label {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      color: #2b3578;
+      letter-spacing: 0.08em;
+    }
+
+    /* SELECT / START + speaker */
+    .gb-controls-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+
+    .pill-cluster {
+      display: flex;
+      gap: 18px;
+      margin: 0 auto;
+      padding-left: 44px;
+    }
+
+    .pill-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transform: rotate(-22deg);
+    }
+
+    .pill-btn {
+      width: 44px;
+      height: 13px;
+      border-radius: 99px;
+      background: #6f7077;
+      border: 1.5px solid #44454a;
+      box-shadow: 0 2px 0 #34353a;
+      cursor: pointer;
+    }
+
+    .pill-btn:active {
+      transform: translateY(1px);
+    }
+
+    .pill-label {
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      color: #2b3578;
+      letter-spacing: 0.06em;
+    }
+
+    .speaker-grille {
+      display: flex;
+      gap: 6px;
+      transform: rotate(-28deg);
+      margin-right: 4px;
+      margin-bottom: 2px;
+    }
+
+    .speaker-slit {
+      width: 5px;
+      height: 36px;
+      border-radius: 4px;
+      background: #77746c;
+      box-shadow: inset 1px 2px 2px rgba(0, 0, 0, 0.55);
+    }
+
+    /* =====================================================================
+       HUD & GAUGES
+       ===================================================================== */
+    .hud-box {
+      border: 2px solid var(--border-main);
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      background: var(--bg-surface);
+    }
+
+    body.theme-tty .hud-box {
+      border-width: 1px;
+      background: rgba(12, 26, 15, 0.72);
+    }
+
+    .hud-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px dashed var(--border-soft);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .hud-week {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      letter-spacing: 0.03em;
+    }
+
+    .hud-act {
+      font-size: 11px;
+      color: var(--fg-muted);
+    }
+
+    .gauges-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .gauge-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      position: relative;
+    }
+
+    .gauge-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .gauge-val {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+    }
+
+    .gauge-bar {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 2px;
+      padding: 2px;
+      border: 1.5px solid var(--border-main);
+      background: var(--bg-card);
+      height: 14px;
+    }
+
+    .gauge-seg {
+      background: transparent;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    body.theme-tty .gauge-seg {
+      border-color: rgba(51, 255, 102, 0.15);
+    }
+
+    .gauge-seg.filled {
+      background: var(--fg-main);
+      border-color: var(--fg-main);
+    }
+
+    .gauge-item.warn .gauge-head,
+    .gauge-item.warn .gauge-val {
+      color: var(--warn-fg);
+    }
+
+    .gauge-item.crit {
+      animation: critBlink 0.75s infinite;
+    }
+
+    .gauge-item.crit .gauge-head {
+      background: var(--crit-bg);
+      color: var(--crit-fg);
+      padding: 0 3px;
+    }
+
+    .gauge-item.crit .gauge-seg.filled {
+      background: var(--crit-fg);
+      border-color: var(--crit-fg);
+    }
+
+    body.theme-gb .gauge-item.crit .gauge-seg.filled {
+      background: #0f380f;
+      border-color: #0f380f;
+    }
+
+    @keyframes critBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .delta-pill {
+      position: absolute;
+      top: -10px;
+      right: 0;
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      padding: 1px 4px;
+      background: var(--bg-invert);
+      color: var(--fg-invert);
+      animation: floatDelta 1.2s ease-out forwards;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    @keyframes floatDelta {
+      0%   { opacity: 0; transform: translateY(4px); }
+      15%  { opacity: 1; transform: translateY(0); }
+      80%  { opacity: 1; transform: translateY(-6px); }
+      100% { opacity: 0; transform: translateY(-10px); }
+    }
+
+    .traits-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border-soft);
+    }
+
+    .trait-chip {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border: 1px solid var(--border-main);
+      background: var(--bg-card);
+    }
+
+    .trait-chip.bad {
+      background: var(--bg-invert);
+      color: var(--fg-invert);
+    }
+
+    /* =====================================================================
+       SCREENS & STORY CONTENT
+       ===================================================================== */
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Title Screen */
+    .ascii-banner {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1.15;
+      white-space: pre;
+      text-align: center;
+      font-weight: 700;
+      margin-bottom: 8px;
+      overflow-x: hidden;
+    }
+
+    .title-main {
+      font-family: var(--font-pixel);
+      font-size: 17px;
+      text-align: center;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+
+    .title-sub {
+      text-align: center;
+      font-size: 11px;
+      color: var(--fg-muted);
+      margin-bottom: 10px;
+    }
+
+    .gift-banner {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 8px;
+      margin-bottom: 10px;
+      background: var(--bg-invert);
+      color: var(--fg-invert);
+      letter-spacing: 0.04em;
+    }
+
+    .setup-card {
+      border: 2px solid var(--border-main);
+      padding: 10px;
+      background: var(--bg-surface);
+      margin-bottom: 10px;
+    }
+
+    body.theme-tty .setup-card {
+      border-width: 1px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .retro-input {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border: 2px solid var(--border-main);
+      background: var(--bg-card);
+      color: var(--fg-main);
+      outline: none;
+    }
+
+    body.theme-tty .retro-input {
+      border-width: 1px;
+    }
+
+    .class-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .class-btn {
+      text-align: left;
+      width: 100%;
+      font-family: var(--font-mono);
+      padding: 7px 9px;
+      border: 2px solid var(--border-soft);
+      background: var(--bg-card);
+      color: var(--fg-main);
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+
+    body.theme-tty .class-btn {
+      border-width: 1px;
+    }
+
+    .class-btn.selected {
+      border-color: var(--border-main);
+      background: var(--bg-invert);
+      color: var(--fg-invert);
+    }
+
+    .class-name {
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .class-stats {
+      font-size: 10px;
+      opacity: 0.9;
+    }
+
+    .class-quote {
+      font-size: 10px;
+      font-style: italic;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .primary-btn {
+      flex: 1;
+      min-width: 160px;
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      padding: 10px 12px;
+      border: 2px solid var(--border-main);
+      background: var(--bg-invert);
+      color: var(--fg-invert);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .secondary-btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 12px;
+      border: 2px solid var(--border-main);
+      background: var(--bg-card);
+      color: var(--fg-main);
+      cursor: pointer;
+    }
+
+    body.theme-tty .secondary-btn {
+      border-width: 1px;
+    }
+
+    /* Event / Play Screen */
+    .event-header {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .event-icon-box {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1.08;
+      white-space: pre;
+      padding: 5px 6px;
+      border: 1.5px solid var(--border-main);
+      background: var(--bg-surface);
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+
+    .event-title-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .event-tag {
+      display: inline-block;
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      padding: 2px 5px;
+      background: var(--bg-invert);
+      color: var(--fg-invert);
+      margin-bottom: 4px;
+    }
+
+    .event-title {
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      line-height: 1.3;
+    }
+
+    .story-box {
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-surface);
+      padding: 10px 11px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+      min-height: 88px;
+      cursor: pointer;
+    }
+
+    body.theme-tty .story-box {
+      border-width: 1px;
+      background: rgba(10, 22, 13, 0.75);
+      font-size: 13.5px;
+    }
+
+    .typing-cursor {
+      display: inline-block;
+      width: 7px;
+      height: 13px;
+      background: var(--fg-main);
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blinkCursor 0.8s steps(1) infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: auto;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.35;
+      padding: 8px 10px;
+      border: 2px solid var(--border-soft);
+      background: var(--bg-card);
+      color: var(--fg-main);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    body.theme-tty .choice-btn {
+      border-width: 1px;
+      font-size: 13px;
+    }
+
+    .choice-btn.active,
+    .choice-btn:hover {
+      border-color: var(--border-main);
+      background: var(--bg-invert);
+      color: var(--fg-invert);
+    }
+
+    .choice-key {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .choice-meta {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      margin-left: 6px;
+      padding: 0 4px;
+      border: 1px solid currentColor;
+    }
+
+    /* Consequence Screen */
+    .outcome-card {
+      border: 2px solid var(--border-main);
+      background: var(--bg-surface);
+      padding: 11px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    body.theme-tty .outcome-card {
+      border-width: 1px;
+      font-size: 13.5px;
+    }
+
+    .delta-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .delta-badge {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      padding: 4px 7px;
+      border: 1.5px solid var(--border-main);
+      background: var(--bg-card);
+    }
+
+    .delta-badge.pos {
+      background: var(--bg-invert);
+      color: var(--fg-invert);
+    }
+
+    .delta-badge.neg {
+      border-style: dashed;
+    }
+
+    body.theme-tty .delta-badge.pos {
+      background: #103318;
+      color: #5cff8a;
+      border-color: #5cff8a;
+    }
+
+    body.theme-tty .delta-badge.neg {
+      background: #2b0d0d;
+      color: #ff6666;
+      border-color: #ff6666;
+    }
+
+    /* Ending Screen */
+    .ending-art {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1.15;
+      white-space: pre;
+      text-align: center;
+      padding: 6px;
+      border: 1.5px solid var(--border-main);
+      background: var(--bg-surface);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .ending-badge {
+      text-align: center;
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      padding: 3px 8px;
+      background: var(--bg-invert);
+      color: var(--fg-invert);
+      align-self: center;
+      margin-bottom: 5px;
+    }
+
+    .ending-title {
+      font-family: var(--font-pixel);
+      font-size: 15px;
+      text-align: center;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+
+    .ending-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 9px;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .stat-cell {
+      border: 1px solid var(--border-main);
+      padding: 4px;
+      background: var(--bg-surface);
+    }
+
+    .stat-cell strong {
+      display: block;
+      font-family: var(--font-pixel);
+      font-size: 12px;
+    }
+
+    /* =====================================================================
+       DRAWERS / MODALS (LOG & ENDINGS DEX)
+       ===================================================================== */
+    .overlay-panel {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: var(--bg-card);
+      z-index: 20;
+      padding: 12px;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .overlay-panel.open {
+      display: flex;
+    }
+
+    .overlay-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 7px;
+      margin-bottom: 9px;
+      border-bottom: 2px solid var(--border-main);
+    }
+
+    .overlay-title {
+      font-family: var(--font-pixel);
+      font-size: 12px;
+    }
+
+    .close-btn {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      padding: 3px 8px;
+      border: 1.5px solid var(--border-main);
+      background: var(--bg-invert);
+      color: var(--fg-invert);
+      cursor: pointer;
+    }
+
+    .dex-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .dex-item {
+      border: 1.5px solid var(--border-soft);
+      padding: 7px 9px;
+      background: var(--bg-surface);
+      font-size: 11.5px;
+    }
+
+    .dex-item.unlocked {
+      border-color: var(--border-main);
+    }
+
+    .dex-item-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 2px;
+      gap: 6px;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+
+    .log-entry {
+      border-left: 3px solid var(--border-main);
+      padding: 4px 8px;
+      background: var(--bg-surface);
+    }
+
+    .hint-footer {
+      margin-top: 8px;
+      font-size: 10px;
+      color: var(--fg-muted);
+      text-align: center;
+    }
+
+    /* =====================================================================
+       RESPONSIVE TWEAKS
+       ===================================================================== */
+    @media (max-width: 520px) {
+      body.theme-gb {
+        padding: 10px 6px 20px;
+      }
+      body.theme-gb .console-shell {
+        padding: 12px 10px 18px;
+        border-radius: 14px 14px 40px 14px;
+      }
+      body.theme-gb .screen-bezel {
+        padding: 10px 8px 12px;
+      }
+      .battery-col {
+        width: 16px;
+      }
+      .gauges-grid {
+        gap: 5px;
+      }
+      .gauge-head {
+        font-size: 10px;
+      }
+      .ending-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .ascii-banner {
+        font-size: 8.5px;
+      }
+      .ab-btn {
+        width: 42px;
+        height: 42px;
+      }
+      .dpad {
+        transform: scale(0.9);
+        transform-origin: left center;
+      }
+    }
+  </style>
+</head>
+<body class="theme-gb">
+
+  <!-- TOP UTILITY BAR -->
+  <div class="top-utility">
+    <div class="util-group">
+      <button type="button" class="util-btn" id="btn-theme" title="Basculer Game Boy / Terminal Linux">
+        [MODE: GAME BOY]
+      </button>
+      <button type="button" class="util-btn" id="btn-sfx" title="Activer / Couper le son 8-bit">
+        [SFX: ON]
+      </button>
+    </div>
+    <div class="util-group">
+      <button type="button" class="util-btn" id="btn-log">[LOG]</button>
+      <button type="button" class="util-btn" id="btn-dex">[FINS: 0/8]</button>
+      <button type="button" class="util-btn" id="btn-restart" title="Recommencer">[RESET]</button>
+    </div>
+  </div>
+
+  <!-- MAIN CONSOLE SHELL -->
+  <main class="console-shell" id="console-shell">
+    <!-- Game Boy top grooves -->
+    <div class="gb-top-grooves">
+      <span>◀ OFF·ON ▶</span>
+      <div class="gb-groove-line"></div>
+      <span>ECO-BOY M2</span>
+    </div>
+
+    <!-- Linux Terminal title bar -->
+    <div class="tty-titlebar">
+      <div class="tty-dots">
+        <span class="tty-dot r"></span>
+        <span class="tty-dot y"></span>
+        <span class="tty-dot g"></span>
+      </div>
+      <span>econ@master-m2:~/memoire — zsh (80x24)</span>
+      <span id="tty-clock">SEM 01/12</span>
+    </div>
+
+    <!-- Screen bezel (GB) / container (TTY) -->
+    <div class="screen-bezel">
+      <div class="bezel-header">
+        <div class="bezel-lines"></div>
+        <span>DOT MATRIX WITH STATA SOUND</span>
+        <div class="bezel-lines"></div>
+      </div>
+
+      <div class="bezel-body-row">
+        <div class="battery-col">
+          <div class="battery-led"></div>
+          <div class="battery-label">BATTERY</div>
+        </div>
+
+        <!-- VIEWPORT -->
+        <div class="viewport" id="viewport">
+          <div class="viewport-inner">
+
+            <!-- HUD (shown during active run) -->
+            <section class="hud-box" id="hud-box" style="display:none;">
+              <div class="hud-meta">
+                <span class="hud-week" id="hud-week">SEM 01/12</span>
+                <span class="hud-act" id="hud-act">ACTE I · DONNÉES</span>
+                <span id="hud-player">EDMOND</span>
+              </div>
+              <div class="gauges-grid">
+                <div class="gauge-item" id="gauge-caffeine">
+                  <div class="gauge-head">
+                    <span>☕ CAFÉINE</span>
+                    <span class="gauge-val" id="val-caffeine">50</span>
+                  </div>
+                  <div class="gauge-bar" id="bar-caffeine"></div>
+                </div>
+                <div class="gauge-item" id="gauge-sleep">
+                  <div class="gauge-head">
+                    <span>💤 SOMMEIL</span>
+                    <span class="gauge-val" id="val-sleep">50</span>
+                  </div>
+                  <div class="gauge-bar" id="bar-sleep"></div>
+                </div>
+                <div class="gauge-item" id="gauge-robustness">
+                  <div class="gauge-head">
+                    <span>📊 ROBUST.</span>
+                    <span class="gauge-val" id="val-robustness">50</span>
+                  </div>
+                  <div class="gauge-bar" id="bar-robustness"></div>
+                </div>
+              </div>
+              <div class="traits-row" id="traits-row" style="display:none;"></div>
+            </section>
+
+            <!-- SCREEN 1: TITLE / SETUP -->
+            <section class="screen active" id="screen-title">
+              <div class="ascii-banner">+---------------------------------------+
+|  SURVIE EN MASTER D'ÉCO  [M2 RPG]     |
+|  Σ(y - Xβ)²  ·  12 SEMAINES · 8 FINS  |
++---------------------------------------+</div>
+              <div class="title-main">SURVIE EN MASTER D'ÉCO</div>
+              <div class="title-sub">v2.0 // Édition Soutenance &amp; R² Ajusté</div>
+
+              <div class="gift-banner" id="gift-banner" style="display:none;"></div>
+
+              <div class="setup-card">
+                <label class="field-label" for="input-name">PRÉNOM DU CHERCHEUR :</label>
+                <input type="text" id="input-name" class="retro-input" maxlength="20" value="Edmond" autocomplete="off" />
+
+                <div class="field-label" style="margin-top:9px;">SPÉCIALISATION DE DÉPART :</div>
+                <div class="class-list" id="class-list"></div>
+              </div>
+
+              <div class="action-row">
+                <button type="button" class="primary-btn" id="btn-start">▶ LANCER LE SEMESTRE</button>
+                <button type="button" class="secondary-btn" id="btn-title-dex">🏆 FINS (<span id="title-dex-count">0/8</span>)</button>
+              </div>
+              <div class="hint-footer">Clavier : [1-3] choix · [↑/↓] naviguer · [Entrée/A] valider</div>
+            </section>
+
+            <!-- SCREEN 2: EVENT TURN -->
+            <section class="screen" id="screen-event">
+              <div class="event-header">
+                <div class="event-icon-box" id="event-icon"></div>
+                <div class="event-title-wrap">
+                  <div class="event-tag" id="event-tag">ÉVÉNEMENT</div>
+                  <div class="event-title" id="event-title">Titre de l'événement</div>
+                </div>
+              </div>
+
+              <div class="story-box" id="event-story" title="Cliquer pour afficher tout le texte"></div>
+
+              <div class="choices-list" id="choices-list"></div>
+            </section>
+
+            <!-- SCREEN 3: CONSEQUENCE -->
+            <section class="screen" id="screen-outcome">
+              <div class="event-tag" style="align-self:flex-start;margin-bottom:6px;">RÉSULTAT DU TOUR</div>
+              <div class="delta-summary" id="delta-summary"></div>
+              <div class="outcome-card" id="outcome-text"></div>
+              <div class="action-row">
+                <button type="button" class="primary-btn" id="btn-next-turn">CONTINUER [A / ENTRÉE] ▶</button>
+              </div>
+            </section>
+
+            <!-- SCREEN 4: ENDING -->
+            <section class="screen" id="screen-ending">
+              <div class="ending-art" id="ending-art"></div>
+              <div class="ending-badge" id="ending-badge">FIN DÉBLOQUÉE</div>
+              <div class="ending-title" id="ending-title">Titre de fin</div>
+              <div class="outcome-card" id="ending-epilogue"></div>
+              <div class="ending-stats" id="ending-stats"></div>
+              <div class="action-row">
+                <button type="button" class="primary-btn" id="btn-play-again">↻ NOUVEAU SEMESTRE</button>
+                <button type="button" class="secondary-btn" id="btn-copy-score">📋 COPIER BILAN</button>
+              </div>
+            </section>
+
+            <!-- OVERLAY: ENDINGS DEX -->
+            <div class="overlay-panel" id="overlay-dex">
+              <div class="overlay-head">
+                <div class="overlay-title" id="dex-header-title">COLLECTION DES FINS (0/8)</div>
+                <button type="button" class="close-btn" id="btn-close-dex">FERMER [B]</button>
+              </div>
+              <div class="dex-grid" id="dex-grid"></div>
+            </div>
+
+            <!-- OVERLAY: LOG -->
+            <div class="overlay-panel" id="overlay-log">
+              <div class="overlay-head">
+                <div class="overlay-title">JOURNAL DU MÉMOIRE</div>
+                <button type="button" class="close-btn" id="btn-close-log">FERMER [B]</button>
+              </div>
+              <div class="log-list" id="log-list"></div>
+            </div>
+
+          </div><!-- /.viewport-inner -->
+        </div><!-- /.viewport -->
+      </div><!-- /.bezel-body-row -->
+    </div><!-- /.screen-bezel -->
+
+    <!-- Game Boy lower branding & controls -->
+    <div class="gb-brand-row">
+      <span class="gb-brand-main">NINTENDO·ECO</span>
+      <span class="gb-brand-sub">STATA BOY™</span>
+    </div>
+
+    <div class="gb-controls">
+      <div class="gb-controls-top">
+        <div class="dpad" aria-label="Croix directionnelle">
+          <button type="button" class="dpad-btn dpad-up"    id="gb-up"    title="Haut">▲</button>
+          <button type="button" class="dpad-btn dpad-down"  id="gb-down"  title="Bas">▼</button>
+          <button type="button" class="dpad-btn dpad-left"  id="gb-left"  title="Log">◀</button>
+          <button type="button" class="dpad-btn dpad-right" id="gb-right" title="Fins">▶</button>
+          <div class="dpad-center"></div>
+        </div>
+
+        <div class="gb-pad-hint">
+          ↑↓ CHOIX · A VALIDER<br/>
+          B PASSER · SELECT THÈME<br/>
+          START FINS
+        </div>
+
+        <div class="ab-cluster">
+          <div class="ab-wrap">
+            <button type="button" class="ab-btn" id="gb-b" title="Passer / Fermer">B</button>
+            <span class="ab-label">B</span>
+          </div>
+          <div class="ab-wrap">
+            <button type="button" class="ab-btn" id="gb-a" title="Confirmer / Continuer">A</button>
+            <span class="ab-label">A</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="gb-controls-bottom">
+        <div class="pill-cluster">
+          <div class="pill-wrap">
+            <button type="button" class="pill-btn" id="gb-select" title="Changer de thème"></button>
+            <span class="pill-label">SELECT</span>
+          </div>
+          <div class="pill-wrap">
+            <button type="button" class="pill-btn" id="gb-start" title="Collection des fins"></button>
+            <span class="pill-label">START</span>
+          </div>
+        </div>
+        <div class="speaker-grille" aria-hidden="true">
+          <div class="speaker-slit"></div>
+          <div class="speaker-slit"></div>
+          <div class="speaker-slit"></div>
+          <div class="speaker-slit"></div>
+          <div class="speaker-slit"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ===================================================================
+         STORAGE HELPERS (safe under file:// and strict privacy settings)
+         =================================================================== */
+      const STORAGE_ENDINGS = 'survie_master_eco_endings_v1';
+      const STORAGE_THEME = 'survie_master_eco_theme_v1';
+      const STORAGE_SFX = 'survie_master_eco_sfx_v1';
+
+      function safeGet(key, fallback) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function safeSet(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (_) {
+          /* ignore storage restrictions */
+        }
+      }
+
+      function loadUnlockedEndings() {
+        try {
+          const raw = safeGet(STORAGE_ENDINGS, '[]');
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveUnlockedEnding(id) {
+        const list = loadUnlockedEndings();
+        if (!list.includes(id)) {
+          list.push(id);
+          safeSet(STORAGE_ENDINGS, JSON.stringify(list));
+        }
+        return list;
+      }
+
+      /* ===================================================================
+         8-BIT WEB AUDIO SYNTHESIZER
+         =================================================================== */
+      const sfx = {
+        enabled: safeGet(STORAGE_SFX, 'on') !== 'off',
+        ctx: null,
+        ensureCtx() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        },
+        tone(freq, dur, type = 'square', gainVal = 0.05, delay = 0) {
+          try {
+            const ctx = this.ensureCtx();
+            if (!ctx) return;
+            const now = ctx.currentTime + delay;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(gainVal, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.01);
+          } catch (_) {
+            /* ignore audio errors */
+          }
+        },
+        play(name) {
+          if (!this.enabled) return;
+          if (name === 'blip') {
+            this.tone(660, 0.045, 'square', 0.035);
+          } else if (name === 'confirm') {
+            this.tone(523.25, 0.06, 'square', 0.045, 0);
+            this.tone(783.99, 0.08, 'square', 0.045, 0.05);
+          } else if (name === 'good') {
+            this.tone(523.25, 0.07, 'square', 0.045, 0);
+            this.tone(659.25, 0.07, 'square', 0.045, 0.07);
+            this.tone(783.99, 0.12, 'square', 0.05, 0.14);
+          } else if (name === 'bad') {
+            this.tone(240, 0.11, 'sawtooth', 0.045, 0);
+            this.tone(165, 0.18, 'sawtooth', 0.045, 0.1);
+          } else if (name === 'gameover') {
+            this.tone(392, 0.14, 'square', 0.05, 0);
+            this.tone(349.23, 0.14, 'square', 0.05, 0.15);
+            this.tone(311.13, 0.14, 'square', 0.05, 0.3);
+            this.tone(261.63, 0.32, 'triangle', 0.06, 0.45);
+          } else if (name === 'victory') {
+            this.tone(523.25, 0.09, 'square', 0.05, 0);
+            this.tone(659.25, 0.09, 'square', 0.05, 0.1);
+            this.tone(783.99, 0.09, 'square', 0.05, 0.2);
+            this.tone(1046.5, 0.28, 'square', 0.055, 0.3);
+          }
+        }
+      };
+
+      /* ===================================================================
+         DATA: CLASSES, TRAITS, EVENTS (22 total), BOSS, 8 ENDINGS
+         =================================================================== */
+      const CLASSES = [
+        {
+          id: 'econometre',
+          name: 'Économètre Puriste',
+          quote: '« Tout est endogène sauf ma rigueur. »',
+          caffeine: 55,
+          sleep: 50,
+          robustness: 65,
+          startTrait: null
+        },
+        {
+          id: 'macro',
+          name: 'Macro-Théoricien DSGE',
+          quote: '« Calibrons la réalité à la main. »',
+          caffeine: 50,
+          sleep: 65,
+          robustness: 50,
+          startTrait: null
+        },
+        {
+          id: 'noctambule',
+          name: 'Noctambule Stata/R',
+          quote: '« À 3h du mat, les p-values cèdent. »',
+          caffeine: 70,
+          sleep: 40,
+          robustness: 55,
+          startTrait: null
+        }
+      ];
+
+      const TRAIT_META = {
+        IV_SOLIDE:         { label: 'IV SOLIDE',         bad: false },
+        BACKUP_GIT:        { label: 'BACKUP GIT',        bad: false },
+        P_HACKER:          { label: 'P-HACKER',          bad: true  },
+        DIRECTEUR_RASSURE: { label: 'DIR. RASSURÉ',      bad: false },
+        LATEX_NINJA:       { label: 'LATEX NINJA',       bad: false },
+        DATA_CLEAN:        { label: 'DATA CLEAN',        bad: false }
+      };
+
+      const ICONS = {
+        crash:  "[!] \n|x_x|\nSTATA",
+        endo:   "X<->Y\n /?\\ \nENDO.",
+        coffee: " ) ) \n|___|\nCAFÉ!",
+        data:   ".csv \n; , ?\nINSEE",
+        prof:   "o_O  \n|===|\nMAIL ",
+        latex:  "\\TeX \n{err}\nJ - 3",
+        sleep:  "z Z z\n(-.-)\nDOZE ",
+        stats:  "p=.05\n *** \n OLS ",
+        jury:   "O O O\n|===|\nJURY ",
+        blocus: "XXXXX\n|FAC|\nBLOC."
+      };
+
+      /* Guaranteed events:
+         - "stata_crash" (Act I)
+         - "blocus" (Act I)
+         - "endogeneity" (Act II)
+      */
+      const EVENTS = [
+        {
+          id: 'blocus',
+          act: 1,
+          guaranteed: true,
+          tag: 'VIE DE FAC',
+          icon: ICONS.blocus,
+          title: 'Cours annulé par blocus',
+          text: "8h12 devant le bâtiment Sciences Éco. Une pyramide de chaises d'amphi et deux banderoles bloquent l'entrée principale : ton CM d'économétrie appliquée vient d'être officiellement annulé pour la journée.",
+          choices: [
+            {
+              label: 'Rentrer dormir 4h de plus puis avancer le mémoire au calme chez toi',
+              delta: { caffeine: -10, sleep: 18, robustness: 6 },
+              outcome: "Tu récupères une vraie grasse matinée réparatrice avant d'enchaîner deux heures efficaces sur ta revue de littérature, bien au chaud."
+            },
+            {
+              label: "Rejoindre l'AG puis débattre politique fiscale au café jusqu'au soir",
+              delta: { caffeine: 12, sleep: 4, robustness: -4 },
+              outcome: "Débat passionné sur l'élasticité du taux marginal supérieur autour de trois allongés. Génial pour la culture générale, un peu moins pour ton script Stata."
+            },
+            {
+              label: 'Filer à la bibliothèque municipale pour enchaîner tes régressions sans bruit',
+              delta: { caffeine: 10, sleep: -8, robustness: 14 },
+              outcome: "Pendant que la fac débat, tu abats l'équivalent d'une semaine de tests statistiques dans un silence monacal. Productivité maximale !"
+            }
+          ]
+        },
+        {
+          id: 'stata_crash',
+          act: 1,
+          guaranteed: true,
+          tag: 'URGENCE CODE',
+          icon: ICONS.crash,
+          title: 'Stata vient de crasher sans sauvegarde',
+          text: "02h14. Tu viens d'enchaîner 4 heures de nettoyage de panel et de régressions à effets fixes. Soudain : « Stata/SE has stopped working ». Ton dernier Ctrl+S remonte à l'époque de Keynes.",
+          choices: [
+            {
+              label: 'Recoder toute la nuit à grands coups de double expresso',
+              delta: { caffeine: 22, sleep: -20, robustness: 10 },
+              outcome: "Tes doigts fument sur le clavier jusqu'à l'aube. Le script tourne à nouveau, et tu as même corrigé deux erreurs de merge au passage. Ton cœur bat la mesure en 160 BPM."
+            },
+            {
+              label: 'Migrer en urgence vers R + RStudio et initialiser Git',
+              delta: { caffeine: 10, sleep: -12, robustness: 8 },
+              addTrait: 'BACKUP_GIT',
+              outcome: "Entre deux erreurs de packages tidyverse, tu découvres fixest et tu pousses enfin ton code sur un dépôt Git privé. Plus jamais ça !"
+            },
+            {
+              label: 'Fouiller AppData/Temp ou restaurer ton backup Git',
+              requiresTrait: 'BACKUP_GIT',
+              traitBonusLabel: 'BACKUP GIT',
+              delta: { caffeine: -4, sleep: -5, robustness: -8 },
+              traitDelta: { caffeine: 0, sleep: 8, robustness: 6 },
+              outcome: "Tu fouilles des dossiers temporaires cryptiques et ne récupères que la moitié de tes variables... Les macros locales ont disparu dans le néant.",
+              traitOutcome: "Miracle de l'ingénierie ! Grâce à ton trait BACKUP GIT, un simple `git checkout` restaure tout ton do-file à la virgule près. Tu vas dormir l'esprit léger."
+            }
+          ]
+        },
+        {
+          id: 'endogeneity',
+          act: 2,
+          guaranteed: true,
+          tag: 'SÉMINAIRE M2',
+          icon: ICONS.endo,
+          title: "Un prof suspecte de l'endogénéité dans ton mémoire",
+          text: "En séminaire d'étape, le Pr. Moreau ajuste ses lunettes : « Votre coefficient est joli, mais il y a une causalité inverse flagrante et un biais de variable omise gros comme la Banque Centrale. » Silence glacial dans l'amphi.",
+          choices: [
+            {
+              label: 'Proposer une Variable Instrumentale historique/météo solide',
+              delta: { caffeine: 10, sleep: -12, robustness: 18 },
+              addTrait: 'IV_SOLIDE',
+              outcome: "Tu dégaines la pluviométrie de 1974 et un F-stat à 34,2. Le Pr. Moreau hoche lentement la tête : « Astucieux. Vérifiez tout de même la restriction d'exclusion. »"
+            },
+            {
+              label: 'Passer en Difference-in-Differences + effets fixes croisés',
+              delta: { caffeine: 8, sleep: -10, robustness: 14 },
+              outcome: "Tu promets un test des tendances parallèles et un estimateur de Callaway & Sant'Anna. Le jury apprécie ta réactivité méthodologique."
+            },
+            {
+              label: 'Répondre : « Nous interprétons cela comme une corrélation descriptive »',
+              delta: { caffeine: -5, sleep: 8, robustness: -14 },
+              outcome: "Tout le monde sait ce que veut dire « corrélation descriptive » en M2 : capitulation stratégique. Tu gagnes une bonne nuit de sommeil, mais ta note potentielle accuse le coup."
+            }
+          ]
+        },
+        {
+          id: 'git_setup',
+          act: 1,
+          tag: 'ORGANISATION',
+          icon: ICONS.data,
+          title: 'Dossier "Memoire_FINAL_v4_VRAIMENT_FINAL.do"',
+          text: "Tu te rends compte que ton bureau ressemble à une scène de crime : 19 versions de tes scripts traînent partout sans aucun contrôle de version.",
+          choices: [
+            {
+              label: 'Prendre 2h pour configurer Git + sauvegarde cloud propre',
+              delta: { caffeine: 6, sleep: -8, robustness: 8 },
+              addTrait: 'BACKUP_GIT',
+              outcome: "Ton repo est carré, ton README brille et tes commits sont atomiques. Un investissement en capital humain très rentable."
+            },
+            {
+              label: 'Tout zipper dans "Archive_2026.zip" et continuer à coder',
+              delta: { caffeine: 4, sleep: 2, robustness: 2 },
+              outcome: "C'est artisanal, un peu risqué, mais ça libère du temps tout de suite."
+            },
+            {
+              label: 'Ignorer le chaos : « Je m\'y retrouve très bien »',
+              delta: { caffeine: -2, sleep: 6, robustness: -5 },
+              outcome: "Tu fermes les yeux sur le désordre et tu vas te coucher tôt. Ce choix ne se retournera sûrement jamais contre toi."
+            }
+          ]
+        },
+        {
+          id: 'insee_csv',
+          act: 1,
+          tag: 'DONNÉES INSEE',
+          icon: ICONS.data,
+          title: 'Le CSV de l\'INSEE encodé en Windows-1252',
+          text: "Tu ouvres enfin la base tant attendue : séparateurs point-virgule, virgules décimales, codes communes en 2A/2B transformés en dates par Excel, et des « s » secrets statistiques partout.",
+          choices: [
+            {
+              label: 'Écrire un script de parsing rigoureux avec tests unitaires',
+              delta: { caffeine: 12, sleep: -10, robustness: 14 },
+              addTrait: 'DATA_CLEAN',
+              outcome: "Zéro NA silencieux, départements corses intacts, jointure à 99,8 %. Tu as désormais une base de données en béton armé."
+            },
+            {
+              label: 'Corriger les colonnes à la main sous Excel à 1h du matin',
+              delta: { caffeine: 14, sleep: -14, robustness: -4 },
+              outcome: "Tu as glissé un copier-coller sur trois lignes en Bretagne, mais tu ne le découvriras peut-être jamais."
+            },
+            {
+              label: 'Supprimer toutes les observations problématiques (`drop if missing`)',
+              delta: { caffeine: 0, sleep: 6, robustness: -10 },
+              outcome: "C'est rapide et reposant, sauf que tu viens d'effacer 18 % des communes rurales de ton échantillon."
+            }
+          ]
+        },
+        {
+          id: 'apero_master',
+          act: 1,
+          tag: 'VIE SOCIALE',
+          icon: ICONS.coffee,
+          title: 'Apéro géant du Master d\'Éco',
+          text: "Ce soir, toute la promo va fêter la fin des partiels au bar d'en face. Ton fichier de données t'attend sagement sur ton bureau.",
+          choices: [
+            {
+              label: 'Y aller, boire deux pintes et rentrer dormir avant minuit',
+              delta: { caffeine: -12, sleep: 14, robustness: -2 },
+              outcome: "Ça fait un bien fou de parler d'autre chose que de matrices de variance-covariance. Tu dors comme un loir."
+            },
+            {
+              label: 'Refuser et avancer ta revue de littérature au thé vert',
+              delta: { caffeine: 8, sleep: -6, robustness: 10 },
+              outcome: "Tu fiches 7 papiers d'Econometrica pendant que la promo chante du Céline Dion. Solitaire mais efficace."
+            },
+            {
+              label: 'Prendre un espresso-tonic à l\'apéro puis coder à 2h du mat',
+              delta: { caffeine: 20, sleep: -18, robustness: 5 },
+              outcome: "Tu as cumulé soirée + session nocturne. Ton corps réclame des dommages et intérêts."
+            }
+          ]
+        },
+        {
+          id: 'google_scholar_spiral',
+          act: 1,
+          tag: 'BIBLIOGRAPHIE',
+          icon: ICONS.sleep,
+          title: 'Spirale Google Scholar à 2h du matin',
+          text: "43 onglets PDF ouverts. En cherchant une référence sur l'élasticité-prix, tu finis par lire un papier de 1998 sur les marchés aux poissons de Marseille.",
+          choices: [
+            {
+              label: 'Tout classer proprement dans Zotero et couper les écrans',
+              delta: { caffeine: -6, sleep: 12, robustness: 6 },
+              outcome: "Zotero est rangé, tes clés BibTeX sont propres et tu retrouves ton oreiller."
+            },
+            {
+              label: 'Lire encore 5 working papers NBER au café serré',
+              delta: { caffeine: 16, sleep: -14, robustness: 9 },
+              outcome: "Ta culture économique explose, tes cernes aussi."
+            },
+            {
+              label: 'Citer uniquement les abstracts sans lire les annexes',
+              delta: { caffeine: -2, sleep: 8, robustness: -8 },
+              outcome: "Gain de temps immédiat... à condition que le jury ne te pose pas une question sur la table 4."
+            }
+          ]
+        },
+        {
+          id: 'troc_bu',
+          act: 1,
+          tag: 'COULOIRS DE LA BU',
+          icon: ICONS.coffee,
+          title: 'Troc clandestin au 3e étage de la BU',
+          text: "Un camarade en PLS bloque sur la mise en page de ses tableaux LaTeX. En échange, il possède exactement les séries communales nettoyées qu'il te manque.",
+          choices: [
+            {
+              label: 'Échanger ton template `etable`/`booktabs` contre son dataset vérifié',
+              delta: { caffeine: 4, sleep: 6, robustness: 11 },
+              addTrait: 'DATA_CLEAN',
+              outcome: "Échange mutuement avantageux à la Pareto ! Vous gagnez tous les deux 6 heures de travail."
+            },
+            {
+              label: 'L\'aider gratuitement et coder tes propres données ensuite',
+              delta: { caffeine: 10, sleep: -10, robustness: 9 },
+              outcome: "Le karma académique est avec toi, mais ton emploi du temps en prend un coup."
+            },
+            {
+              label: 'Décliner : « Chaque chercheur doit souffrir sur ses propres CSV »',
+              delta: { caffeine: 8, sleep: -6, robustness: 4 },
+              outcome: "Tu gardes ton honneur solitaire et quelques heures de galère."
+            }
+          ]
+        },
+        {
+          id: 'coffee_machine_down',
+          act: 1,
+          tag: 'CRISE SANITAIRE',
+          icon: ICONS.coffee,
+          title: 'La machine à café de la fac est hors service',
+          text: "Alerte rouge au bâtiment Sciences Éco : « En maintenance jusqu'à nouvel ordre ». La file devant le distributeur de secours ressemble à un bank run de 1929.",
+          choices: [
+            {
+              label: 'Traverser la rue pour un double espresso de spécialité (4,80 €)',
+              delta: { caffeine: 18, sleep: -4, robustness: 2 },
+              outcome: "Ton livret A pleure un peu, mais tes neurones repartent au galop."
+            },
+            {
+              label: 'Boire de l\'eau et faire une vraie pause de 30 minutes',
+              delta: { caffeine: -14, sleep: 12, robustness: 0 },
+              outcome: "Tu redécouvres ce que ça fait d'avoir un rythme cardiaque normal."
+            },
+            {
+              label: 'Croquer deux carrés de chocolat noir à 85 % et tenir bon',
+              delta: { caffeine: 6, sleep: -2, robustness: 3 },
+              outcome: "C'est sobre, efficace, et tu avances sur ta section Méthodologie."
+            }
+          ]
+        },
+        {
+          id: 'pvalue_052',
+          act: 2,
+          tag: 'DILEMME ÉTHIQUE',
+          icon: ICONS.stats,
+          title: 'La p-value bloquée à 0.052',
+          text: "Ton coefficient principal est presque là... mais à p = 0.052. Juste au-dessus du seuil sacré des 5 %. Personne ne verrait si tu ajoutais deux variables de contrôle bizarres...",
+          choices: [
+            {
+              label: 'Retirer 3 « outliers » gênants jusqu\'à obtenir p = 0.038***',
+              delta: { caffeine: 4, sleep: 6, robustness: 10 },
+              addTrait: 'P_HACKER',
+              outcome: "Les trois petites étoiles brillent dans ton tableau ! Mais une petite voix dans ta tête murmure « Andrew Gelman te regarde »."
+            },
+            {
+              label: 'Garder p = 0.052 honnêtement et discuter la puissance statistique',
+              delta: { caffeine: 6, sleep: -6, robustness: 13 },
+              outcome: "C'est courageux et scientifiquement irréprochable. Les vrais économistes respectent l'honnêteté sur les intervalles de confiance."
+            },
+            {
+              label: 'Revoir l\'échantillon et enrichir les contrôles théoriques',
+              requiresTrait: 'DATA_CLEAN',
+              traitBonusLabel: 'DATA CLEAN',
+              delta: { caffeine: 12, sleep: -12, robustness: 9 },
+              traitDelta: { caffeine: 6, sleep: -4, robustness: 16 },
+              outcome: "Tu passes la soirée à re-spécifier le modèle proprement. La robustesse grimpe.",
+              traitOutcome: "Grâce à tes données DATA CLEAN, tu identifies une erreur de pondération parfaitement légitime : la p-value passe proprement à 0.019 sans aucune triche !"
+            }
+          ]
+        },
+        {
+          id: 'mail_directeur',
+          act: 2,
+          tag: 'BOÎTE MAIL',
+          icon: ICONS.prof,
+          title: 'Mail du directeur de mémoire à 23h48',
+          text: "Objet : « Re: Draft_v2 ». Corps du message : « Intéressant mais il faut revoir toute la spécification empirique avant vendredi. Bien à vous. » Envoyé depuis son iPhone.",
+          choices: [
+            {
+              label: 'Répondre dès le matin avec un plan de tests clair et synthétique',
+              delta: { caffeine: 12, sleep: -10, robustness: 14 },
+              addTrait: 'DIRECTEUR_RASSURE',
+              outcome: "Ton directeur répond en moins de 10 minutes : « Parfait, on garde ce cap ! » C'est l'équivalent d'une bénédiction papale."
+            },
+            {
+              label: 'Tout refaire dans la panique jusqu\'à 4h du matin',
+              delta: { caffeine: 22, sleep: -22, robustness: 8 },
+              outcome: "Tu produis 14 pages de régressions en une nuit. C'est solide, mais tu vois des matrices inverses quand tu clignes des yeux."
+            },
+            {
+              label: 'Fermer Gmail, éteindre le Wi-Fi et gérer ça demain',
+              delta: { caffeine: -6, sleep: 14, robustness: -6 },
+              outcome: "Ton système nerveux te remercie. Ton directeur un peu moins lors du point d'étape."
+            }
+          ]
+        },
+        {
+          id: 'hausman_test',
+          act: 2,
+          tag: 'PANEL',
+          icon: ICONS.stats,
+          title: 'Test de Hausman ambigu',
+          text: "Ton test de Hausman affiche un Chi2 capricieux à p = 0.049, et la matrice V_b - V_B n'est même pas définie positive. Effets fixes ou effets aléatoires ?",
+          choices: [
+            {
+              label: 'Passer au test de Mundlak / Sargan-Hansen robuste au clustering',
+              delta: { caffeine: 10, sleep: -8, robustness: 15 },
+              outcome: "Tu impressionnes même les doctorants du labo. Ta maîtrise de l'économétrie de panel fait un bond."
+            },
+            {
+              label: 'Mettre Effets Fixes par défaut : « Toujours plus sûr en micro »',
+              delta: { caffeine: 4, sleep: -2, robustness: 7 },
+              outcome: "Choix pragmatique et défendable devant n'importe quel jury."
+            },
+            {
+              label: 'Mettre Effets Aléatoires parce que tes variables invariantes sont significatives',
+              delta: { caffeine: 0, sleep: 4, robustness: -9 },
+              outcome: "Ton coefficient sur le sexe ou la région survit, mais un rapporteur tatillon risque de t'attendre au tournant."
+            }
+          ]
+        },
+        {
+          id: 'vif_explosion',
+          act: 2,
+          tag: 'DIAGNOSTIC',
+          icon: ICONS.endo,
+          title: 'Multicolinéarité explosive (VIF = 47)',
+          text: "Tu as inclus le PIB, le PIB/habitant, l'investissement et 12 retards dans la même régression. Les écarts-types partent sur orbite et tous les signes s'inversent.",
+          choices: [
+            {
+              label: 'Recentrer sur une spécification parcimonieuse guidée par la théorie',
+              delta: { caffeine: 8, sleep: -8, robustness: 13 },
+              outcome: "Le VIF redescend sous 4, les signes redeviennent économiquement cohérents. Propre."
+            },
+            {
+              label: 'Appliquer une ACP ou une régression Ridge en annexe',
+              delta: { caffeine: 14, sleep: -12, robustness: 10 },
+              outcome: "Un peu sur-dimensionné pour le problème, mais techniquement impressionnant."
+            },
+            {
+              label: 'Laisser tel quel : « C\'est la richesse du modèle »',
+              delta: { caffeine: -4, sleep: 6, robustness: -12 },
+              outcome: "Non, ce n'est pas de la richesse, c'est une matrice quasi-singulière."
+            }
+          ]
+        },
+        {
+          id: 'nber_scoop',
+          act: 2,
+          tag: 'PANIQUE LITTÉRATURE',
+          icon: ICONS.prof,
+          title: 'Un Working Paper NBER quasi-identique au tien',
+          text: "En rafraîchissant les sorties de la semaine, tu tombes sur un papier de deux profs du MIT avec exactement ta question de recherche et les mêmes données.",
+          choices: [
+            {
+              label: 'Trouver une sous-hétérogénéité originale pour te différencier',
+              delta: { caffeine: 14, sleep: -12, robustness: 15 },
+              outcome: "Tu transformes la menace en point fort : ton mémoire dialogue directement avec le MIT et affine leurs résultats."
+            },
+            {
+              label: 'Faire du papier du MIT une réplication + extension critique',
+              delta: { caffeine: 8, sleep: -6, robustness: 11 },
+              outcome: "Une bonne réplication rigoureuse vaut mieux qu'un brouillon prétentieux. Très solide."
+            },
+            {
+              label: 'Cacher le papier sous le tapis et ne pas le citer',
+              delta: { caffeine: 2, sleep: 4, robustness: -15 },
+              outcome: "Mauvais calcul : si un membre du jury le connaît, la soutenance va devenir très longue."
+            }
+          ]
+        },
+        {
+          id: 'heckman_attrition',
+          act: 2,
+          tag: 'SÉLECTION',
+          icon: ICONS.data,
+          title: 'Attrition de 30 % dans le panel',
+          text: "Entre 2019 et 2021, près d'un tiers des entreprises de ton échantillon disparaît sans explication. Biais de survivant en approche !",
+          choices: [
+            {
+              label: 'Implémenter des bornes de Lee / pondération IPW + modèle de sélection',
+              delta: { caffeine: 12, sleep: -12, robustness: 16 },
+              outcome: "Tu encadres proprement l'effet malgré l'attrition. Niveau revue internationale."
+            },
+            {
+              label: 'Tester si l\'attrition est corrélée au traitement (balance test)',
+              delta: { caffeine: 6, sleep: -6, robustness: 10 },
+              outcome: "Bon réflexe : l'attrition semble équilibrée entre traités et contrôles, tu peux respirer."
+            },
+            {
+              label: 'Travailler sur panel cylindré sans le mentionner',
+              delta: { caffeine: -3, sleep: 6, robustness: -11 },
+              outcome: "Tu as gardé uniquement les survivants sans prévenir le lecteur. Aïe."
+            }
+          ]
+        },
+        {
+          id: 'sieste_piege',
+          act: 2,
+          tag: 'CHRONOBIOLOGIE',
+          icon: ICONS.sleep,
+          title: 'La « micro-sieste de 20 minutes » à 15h00',
+          text: "Tu poses juste la tête sur le bureau pour reposer tes yeux. Quand tu te réveilles, il fait nuit noire, il est 19h52 et tu as la marque de la touche Échap sur la joue.",
+          choices: [
+            {
+              label: 'Profiter du regain d\'énergie pour une session focus de 3h sans café',
+              delta: { caffeine: -8, sleep: 18, robustness: 8 },
+              outcome: "Cerveau réinitialisé ! Tu travailles deux fois plus vite avec les idées claires."
+            },
+            {
+              label: 'Payer la culpabilité par une nuit blanche au café filtre',
+              delta: { caffeine: 24, sleep: -16, robustness: 10 },
+              outcome: "Tu rattrapes le temps perdu, mais ton horloge biologique vient de déposer le bilan."
+            },
+            {
+              label: 'Accepter la défaite de la journée et bien dîner',
+              delta: { caffeine: -10, sleep: 20, robustness: -4 },
+              outcome: "Une vraie soirée calme. Ton mémoire attendra demain matin."
+            }
+          ]
+        },
+        {
+          id: 'breusch_pagan',
+          act: 3,
+          tag: 'ROBUSTESSE',
+          icon: ICONS.stats,
+          title: 'Test de Breusch-Pagan à p < 0.0001',
+          text: "L'hétéroscédasticité crève le plafond et tes résidus sont probablement corrélés par région. Tes erreurs-types naïves sont deux fois trop petites.",
+          choices: [
+            {
+              label: 'Clusteriser les erreurs-types + wild cluster bootstrap',
+              delta: { caffeine: 8, sleep: -8, robustness: 14 },
+              outcome: "Tes écarts-types s'élargissent un peu, mais ta statistique devient blindée."
+            },
+            {
+              label: 'Passer en erreurs-types robustes HC3 et vérifier la stabilité',
+              delta: { caffeine: 5, sleep: -4, robustness: 10 },
+              outcome: "Simple, classique, rigoureux. Ça tient la route."
+            },
+            {
+              label: 'Laisser les OLS standards : « Mes p-values étaient plus jolies avant »',
+              delta: { caffeine: 0, sleep: 4, robustness: -14 },
+              outcome: "Un crime contre Gauss-Markov."
+            }
+          ]
+        },
+        {
+          id: 'overleaf_crash',
+          act: 3,
+          tag: 'RÉDACTION J-3',
+          icon: ICONS.latex,
+          title: 'Panne d\'Overleaf à 3 jours du rendu',
+          text: "Overleaf tourne en boucle et crache `! Undefined control sequence \\toprule` à la ligne 412. Tout ton document refuse de compiler en PDF.",
+          choices: [
+            {
+              label: 'Passer sur LaTeX local (TeX Live / Quarto) et réparer le préambule',
+              delta: { caffeine: 10, sleep: -8, robustness: 10 },
+              addTrait: 'LATEX_NINJA',
+              outcome: "Compilation locale en 1,8 seconde, tableaux booktabs impeccables, zéro dépendance au cloud !"
+            },
+            {
+              label: 'Déboguer à tâtons sur Overleaf pendant 2h30 sous perfusion de café',
+              delta: { caffeine: 18, sleep: -14, robustness: 5 },
+              outcome: "C'était une accolade fermante manquante dans un \\caption. Tu as envie de pleurer mais ça compile."
+            },
+            {
+              label: 'Tout convertir à l\'arrache en Google Docs sans équations propres',
+              delta: { caffeine: -4, sleep: 6, robustness: -12 },
+              outcome: "Le rendu fait mal aux yeux. En Master d'Éco, le jury juge aussi à la propreté des équations."
+            }
+          ]
+        },
+        {
+          id: 'airbus_pc',
+          act: 3,
+          tag: 'CALCUL INTENSIF',
+          icon: ICONS.crash,
+          title: 'Régression sur 2,4 millions de lignes',
+          text: "Avec 4 niveaux d'effets fixes haute dimension, ton ordinateur portable chauffe à 94 °C et fait le bruit d'un Airbus A380 au décollage.",
+          choices: [
+            {
+              label: 'Optimiser avec `reghdfe` / `fixest` (méthode de Gaure)',
+              delta: { caffeine: 6, sleep: -5, robustness: 12 },
+              outcome: "Le calcul passe de 4 heures à 11 secondes. La beauté de l'algorithmique économétrique."
+            },
+            {
+              label: 'Lancer le script et partir dormir pendant qu\'il tourne',
+              delta: { caffeine: -8, sleep: 14, robustness: 6 },
+              outcome: "Au réveil, le PC est brûlant mais les résultats sont dans le fichier log !"
+            },
+            {
+              label: 'Prendre un sous-échantillon aléatoire de 5 % sans pondérer',
+              delta: { caffeine: -2, sleep: 4, robustness: -8 },
+              outcome: "C'est rapide, mais ta précision s'effondre."
+            }
+          ]
+        },
+        {
+          id: 'jury_rdd',
+          act: 3,
+          tag: 'RENSEIGNEMENT',
+          icon: ICONS.prof,
+          title: 'Tu découvres que le rapporteur est fanatique de RDD',
+          text: "Un ancien étudiant te glisse que le Pr. Valmont, membre de ton jury, adore demander des tests placebo et des graphes de discontinuité.",
+          choices: [
+            {
+              label: 'Ajouter une section complète de tests placebo & sensibilité en annexe',
+              delta: { caffeine: 12, sleep: -12, robustness: 14 },
+              outcome: "Ton annexe C devient une forteresse imprenable. Chaque objection potentielle a déjà sa figure."
+            },
+            {
+              label: 'Préparer deux slides de réserve pour la soutenance',
+              delta: { caffeine: 5, sleep: -4, robustness: 8 },
+              outcome: "Malin et économe en temps."
+            },
+            {
+              label: 'Improviser le jour J : « Je maîtrise mon sujet »',
+              delta: { caffeine: -4, sleep: 8, robustness: -5 },
+              outcome: "Tu dors bien cette semaine, en espérant que le Pr. Valmont soit de bonne humeur."
+            }
+          ]
+        },
+        {
+          id: 'ugly_charts',
+          act: 3,
+          tag: 'DATAVIZ',
+          icon: ICONS.stats,
+          title: 'Graphique event-study illisible',
+          text: "Tes intervalles de confiance se chevauchent dans une bouillie grise et la légende masque la moitié des points. Indigne d'un mémoire de M2.",
+          choices: [
+            {
+              label: 'Refaire des figures vectorielles ultra-lisibles (et utiliser LATEX NINJA si dispo)',
+              requiresTrait: 'LATEX_NINJA',
+              traitBonusLabel: 'LATEX NINJA',
+              delta: { caffeine: 6, sleep: -6, robustness: 9 },
+              traitDelta: { caffeine: 2, sleep: -2, robustness: 14 },
+              outcome: "Palette sobre, axes annotés, zéro surcharge visuelle. La lecture saute aux yeux.",
+              traitOutcome: "En mode LATEX NINJA, tu exports des figures PDF/TikZ d'une netteté chirurgicale dignes de l'American Economic Review !"
+            },
+            {
+              label: 'Remplacer la figure par un gros tableau à 60 chiffres',
+              delta: { caffeine: 2, sleep: 0, robustness: 2 },
+              outcome: "Personne ne va lire toutes les lignes, mais au moins les chiffres sont là."
+            },
+            {
+              label: 'Garder le graphique par défaut et agrandir la police',
+              delta: { caffeine: 0, sleep: 5, robustness: -6 },
+              outcome: "Ça passe de loin, en plissant les yeux."
+            }
+          ]
+        }
+      ];
+
+      const BOSS_EVENT = {
+        id: 'soutenance_finale',
+        act: 4,
+        tag: 'BOSS FINAL · SEM 12',
+        icon: ICONS.jury,
+        title: 'LA SOUTENANCE FINALE DEVANT LE JURY',
+        text: "Amphi B12. Trois professeurs te fixent derrière une longue table. Tu as 15 minutes de présentation et 20 minutes de questions pièges sur ton identification causale, tes données et tes limites.",
+        choices: [
+          {
+            label: 'Défense académique rigoureuse : tests placebo, limites assumées & IV/robustesse',
+            delta: { caffeine: 6, sleep: -8, robustness: 12 },
+            bossStyle: 'rigor',
+            outcome: "Tu déroules tes annexes avec calme, cites les limites avant même que le jury ne les soulève, et démontres la solidité de tes estimations."
+          },
+          {
+            label: 'Attaque préemptive : insister sur l\'implication en politiques publiques',
+            delta: { caffeine: 4, sleep: -4, robustness: 6 },
+            bossStyle: 'policy',
+            outcome: "Le jury apprécie la clarté de ton message économique, même s'il aurait voulu deux vérifications économétriques en plus."
+          },
+          {
+            label: 'Bluff rhétorique façon grand cabinet de conseil (beaucoup de buzzwords)',
+            delta: { caffeine: 2, sleep: 0, robustness: -6 },
+            bossStyle: 'bluff',
+            outcome: "Tu parles de « levier macro-structurel asymétrique ». Le directeur sourit jaune, le rapporteur fronce les sourcils."
+          }
+        ]
+      };
+
+      const ENDINGS = {
+        nobel: {
+          id: 'nobel',
+          badge: 'FIN SECRÈTE ★ 1/8',
+          title: "🏆 Prix Nobel d'Économie (Sveriges Riksbank)",
+          shortDesc: "Finir la soutenance avec ≥85 de robustesse (ou ≥82 + IV SOLIDE) sans jamais p-hacker.",
+          art: "     ___________     \n    '._==_==_=_.'    \n    .-\\:      /-.    \n   | (|:.     |) |   \n    '-|:.     |-'    \n      \\::.    /      \n       '::. .'       \n         ) (         \n       _.' '._       \n      `\"\"\"\"\"\"\"`      ",
+          epilogue: "Silence total après la dernière diapositive, puis le Pr. Moreau se lève et applaudit. Non seulement tu décroches 19,5/20 et les félicitations unanimes, mais ton papier est soumis tel quel à Econometrica. Vingt ans plus tard, Stockholm appelle à 6h du matin pour ta stratégie d'identification légendaire."
+        },
+        these: {
+          id: 'these',
+          badge: 'FIN EXCELLENCE · 2/8',
+          title: '🎓 Mention Très Bien & Contrat Doctoral',
+          shortDesc: "Soutenir le mémoire avec ≥70 de robustesse sans p-hacking.",
+          art: "      .---------.    \n    .'           '.  \n   /   MENTION TB  \\ \n  |   ===========   |\n   \\  FÉLICITATIONS/ \n    '._         _.'  \n       '-------'     \n        |     |      ",
+          epilogue: "Le jury salue la maturité de ton travail empirique et la clarté de ton code réplicable. Deux jours après la soutenance, ton directeur te propose un financement de thèse pour continuer ce sujet. Prépare encore beaucoup de café pour les 3 prochaines années."
+        },
+        scandale: {
+          id: 'scandale',
+          badge: 'FIN INFÂME · 3/8',
+          title: '📰 Scandale de Réplication (Retracted Paper)',
+          shortDesc: "Survivre jusqu'à la soutenance avec ≥60 de robustesse en ayant p-hacké.",
+          art: "   +---------------+ \n   |  RETRACTED!   | \n   |  p = 0.038*?  | \n   |  [X] DATA ERR | \n   +---------------+ ",
+          epilogue: "Le jour J, tes étoiles de significativité éblouissent le jury et tu valides ton Master haut la main. Mais six mois plus tard, un doctorant zélé sur Bluesky tente de répliquer ton tableau 3... et découvre tes 3 outliers supprimés à la main. La honte académique est éternelle."
+        },
+        conseil: {
+          id: 'conseil',
+          badge: 'FIN CARRIÈRE · 4/8',
+          title: '💼 Diplômé — Direction La Défense',
+          shortDesc: "Survivre jusqu'à la soutenance avec 45 à 69 de robustesse.",
+          art: "     _________       \n    |  __ __  |      \n    | |  |  | |      \n    | |__|__| |      \n    |  TOUR   |      \n    | DÉFENSE |      \n   _|_________|_     ",
+          epilogue: "Mention Bien ! Ton mémoire tient debout malgré quelques nuits blanches et deux annexes bricolées. Tu ranges Stata dans un tiroir pour signer un CDI de Data Economist / Consultant à La Défense. Ton R² n'a jamais été parfait, mais ton salaire net commence bien."
+        },
+        passable: {
+          id: 'passable',
+          badge: 'FIN SUR LE FIL · 5/8',
+          title: '📉 Mention Passable (10,02/20 par Grâce du Jury)',
+          shortDesc: "Arriver en Semaine 12 et survivre avec une robustesse entre 1 et 44.",
+          art: "    /\\               \n   /  \\    10,02/20  \n  /    \\     _       \n /      \\___/ \\____  \n        SUR LE FIL   ",
+          epilogue: "La soutenance a ressemblé à un match de boxe où tu as tenu 12 rounds dans les cordes. Le jury délibère pendant 40 longues minutes avant de prononcer la phrase magique : « On valide, mais ne faites pas de doctorat. » Tu es diplômé !"
+        },
+        redoublement: {
+          id: 'redoublement',
+          badge: 'GAME OVER · 6/8',
+          title: '📚 Redoublement — M2 Bis & Rattrapages',
+          shortDesc: "Laisser ta robustesse économétrique tomber à 0.",
+          art: "   [!] R² = -0.04    \n   +---------------+ \n   |  AJOURNÉ(E)   | \n   |  SESSION 2    | \n   +---------------+ ",
+          epilogue: "À force d'ignorer l'endogénéité, les données manquantes et les tests de spécification, ton modèle ne tient plus debout. Le jury refuse le passage en soutenance. Rendez-vous en septembre pour une nouvelle collecte de données..."
+        },
+        overdose: {
+          id: 'overdose',
+          badge: 'GAME OVER · 7/8',
+          title: '☕ Overdose de Caféine — Tachycardie de Gauss-Markov',
+          shortDesc: "Atteindre 100 de Caféine en cours de semestre.",
+          art: "     (  (  )  )      \n    )  (  (  (       \n   +------------+    \n   | 100% CAFÉ  |D   \n   |  BPM: 195  |    \n   +------------+    ",
+          epilogue: "Après ce énième double espresso à 3h du matin, tu commences à entendre les matrices de covariance te chuchoter en stéréo. Le médecin de la fac confisque ton mug et te prescrit deux semaines de camomille obligatoire."
+        },
+        burnout: {
+          id: 'burnout',
+          badge: 'GAME OVER · 8/8',
+          title: '💤 Burnout / Sommeil Fatal',
+          shortDesc: "Tomber à 0 de Sommeil ou 0 de Caféine en cours de semestre.",
+          art: "   z   Z   z   Z     \n    .-----------.    \n   (  -  _  -    )   \n    '-----------'    \n   VEILLE PROLONGÉE  ",
+          epilogue: "Ton cerveau passe en mode veille prolongée en plein milieu d'une boucle `foreach`. Tu te réveilles trois jours après la date limite de dépôt sur Moodle. Le semestre est reporté, mais tu as enfin rattrapé ton sommeil."
+        }
+      };
+
+      /* ===================================================================
+         GAME STATE
+         =================================================================== */
+      const state = {
+        theme: safeGet(STORAGE_THEME, 'gb'),
+        playerName: 'Edmond',
+        selectedClassIndex: 0,
+        week: 1,
+        maxWeeks: 12,
+        caffeine: 55,
+        sleep: 50,
+        robustness: 65,
+        traits: [],
+        deck: [],
+        currentEvent: null,
+        selectedChoiceIndex: 0,
+        screen: 'title', // 'title' | 'event' | 'outcome' | 'ending'
+        lastDeltas: null,
+        lastEnding: null,
+        log: [],
+        typingTimer: null,
+        typingFullText: '',
+        typingTargetEl: null,
+        isTyping: false
+      };
+
+      /* ===================================================================
+         DOM REFERENCES
+         =================================================================== */
+      const el = {
+        body: document.body,
+        btnTheme: document.getElementById('btn-theme'),
+        btnSfx: document.getElementById('btn-sfx'),
+        btnLog: document.getElementById('btn-log'),
+        btnDex: document.getElementById('btn-dex'),
+        btnRestart: document.getElementById('btn-restart'),
+        ttyClock: document.getElementById('tty-clock'),
+        hudBox: document.getElementById('hud-box'),
+        hudWeek: document.getElementById('hud-week'),
+        hudAct: document.getElementById('hud-act'),
+        hudPlayer: document.getElementById('hud-player'),
+        traitsRow: document.getElementById('traits-row'),
+        giftBanner: document.getElementById('gift-banner'),
+        inputName: document.getElementById('input-name'),
+        classList: document.getElementById('class-list'),
+        btnStart: document.getElementById('btn-start'),
+        btnTitleDex: document.getElementById('btn-title-dex'),
+        titleDexCount: document.getElementById('title-dex-count'),
+        screens: {
+          title: document.getElementById('screen-title'),
+          event: document.getElementById('screen-event'),
+          outcome: document.getElementById('screen-outcome'),
+          ending: document.getElementById('screen-ending')
+        },
+        eventIcon: document.getElementById('event-icon'),
+        eventTag: document.getElementById('event-tag'),
+        eventTitle: document.getElementById('event-title'),
+        eventStory: document.getElementById('event-story'),
+        choicesList: document.getElementById('choices-list'),
+        deltaSummary: document.getElementById('delta-summary'),
+        outcomeText: document.getElementById('outcome-text'),
+        btnNextTurn: document.getElementById('btn-next-turn'),
+        endingArt: document.getElementById('ending-art'),
+        endingBadge: document.getElementById('ending-badge'),
+        endingTitle: document.getElementById('ending-title'),
+        endingEpilogue: document.getElementById('ending-epilogue'),
+        endingStats: document.getElementById('ending-stats'),
+        btnPlayAgain: document.getElementById('btn-play-again'),
+        btnCopyScore: document.getElementById('btn-copy-score'),
+        overlayDex: document.getElementById('overlay-dex'),
+        dexHeaderTitle: document.getElementById('dex-header-title'),
+        dexGrid: document.getElementById('dex-grid'),
+        btnCloseDex: document.getElementById('btn-close-dex'),
+        overlayLog: document.getElementById('overlay-log'),
+        logList: document.getElementById('log-list'),
+        btnCloseLog: document.getElementById('btn-close-log'),
+        gbUp: document.getElementById('gb-up'),
+        gbDown: document.getElementById('gb-down'),
+        gbLeft: document.getElementById('gb-left'),
+        gbRight: document.getElementById('gb-right'),
+        gbA: document.getElementById('gb-a'),
+        gbB: document.getElementById('gb-b'),
+        gbSelect: document.getElementById('gb-select'),
+        gbStart: document.getElementById('gb-start')
+      };
+
+      /* ===================================================================
+         THEME, URL PARAMS, AND HUD RENDERING
+         =================================================================== */
+      function applyTheme(theme) {
+        state.theme = theme === 'tty' ? 'tty' : 'gb';
+        el.body.classList.remove('theme-gb', 'theme-tty');
+        el.body.classList.add(`theme-${state.theme}`);
+        el.btnTheme.textContent = state.theme === 'gb' ? '[MODE: GAME BOY]' : '[MODE: LINUX TTY]';
+        safeSet(STORAGE_THEME, state.theme);
+      }
+
+      function toggleTheme() {
+        sfx.play('blip');
+        applyTheme(state.theme === 'gb' ? 'tty' : 'gb');
+      }
+
+      function updateSfxButton() {
+        el.btnSfx.textContent = sfx.enabled ? '[SFX: ON]' : '[SFX: OFF]';
+      }
+
+      function toggleSfx() {
+        sfx.enabled = !sfx.enabled;
+        safeSet(STORAGE_SFX, sfx.enabled ? 'on' : 'off');
+        updateSfxButton();
+        if (sfx.enabled) sfx.play('confirm');
+      }
+
+      function initGiftFromUrl() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const prenom = (params.get('prenom') || '').trim().slice(0, 20);
+          const from = (params.get('from') || '').trim().slice(0, 20);
+          if (prenom) {
+            el.inputName.value = prenom;
+            state.playerName = prenom;
+          }
+          if (prenom || from) {
+            let msg = '★ ÉDITION CADEAU';
+            if (from) msg += ` OFFERTE PAR ${from.toUpperCase()}`;
+            if (prenom) msg += ` POUR ${prenom.toUpperCase()}`;
+            msg += ' ★';
+            el.giftBanner.textContent = msg;
+            el.giftBanner.style.display = 'block';
+          } else {
+            el.giftBanner.textContent = '★ ÉDITION CADEAU POUR EDMOND ★';
+            el.giftBanner.style.display = 'block';
+          }
+        } catch (_) {
+          el.giftBanner.textContent = '★ ÉDITION CADEAU POUR EDMOND ★';
+          el.giftBanner.style.display = 'block';
+        }
+      }
+
+      function showScreen(name) {
+        state.screen = name;
+        Object.keys(el.screens).forEach((key) => {
+          el.screens[key].classList.toggle('active', key === name);
+        });
+        el.hudBox.style.display = (name === 'event' || name === 'outcome') ? 'block' : 'none';
+      }
+
+      function getActLabel(week) {
+        if (week <= 4) return 'ACTE I · DONNÉES';
+        if (week <= 8) return 'ACTE II · MODÉLISATION';
+        if (week <= 11) return 'ACTE III · RÉDACTION';
+        return 'BOSS · SOUTENANCE';
+      }
+
+      function renderGauge(key, value) {
+        const clamped = Math.max(0, Math.min(100, value));
+        const valEl = document.getElementById(`val-${key}`);
+        const barEl = document.getElementById(`bar-${key}`);
+        const itemEl = document.getElementById(`gauge-${key}`);
+
+        valEl.textContent = String(clamped);
+        barEl.innerHTML = '';
+        const filledCount = Math.round(clamped / 10);
+        for (let i = 0; i < 10; i++) {
+          const seg = document.createElement('div');
+          seg.className = 'gauge-seg' + (i < filledCount ? ' filled' : '');
+          barEl.appendChild(seg);
+        }
+
+        itemEl.classList.remove('warn', 'crit');
+        const isCrit =
+          (key === 'caffeine' && (clamped <= 12 || clamped >= 88)) ||
+          (key !== 'caffeine' && clamped <= 12);
+        const isWarn =
+          (key === 'caffeine' && (clamped <= 22 || clamped >= 78)) ||
+          (key !== 'caffeine' && clamped <= 24);
+
+        if (isCrit) {
+          itemEl.classList.add('crit');
+        } else if (isWarn) {
+          itemEl.classList.add('warn');
+        }
+      }
+
+      function spawnFloatingDelta(key, delta) {
+        if (!delta) return;
+        const itemEl = document.getElementById(`gauge-${key}`);
+        if (!itemEl) return;
+        const old = itemEl.querySelector('.delta-pill');
+        if (old) old.remove();
+        const pill = document.createElement('span');
+        pill.className = 'delta-pill';
+        pill.textContent = (delta > 0 ? '+' : '') + delta;
+        itemEl.appendChild(pill);
+        window.setTimeout(() => {
+          if (pill.parentNode) pill.parentNode.removeChild(pill);
+        }, 1250);
+      }
+
+      function renderHud(deltas) {
+        const wStr = String(state.week).padStart(2, '0');
+        el.hudWeek.textContent = `SEM ${wStr}/${state.maxWeeks}`;
+        el.ttyClock.textContent = `SEM ${wStr}/${state.maxWeeks}`;
+        el.hudAct.textContent = getActLabel(state.week);
+        el.hudPlayer.textContent = state.playerName.toUpperCase();
+
+        renderGauge('caffeine', state.caffeine);
+        renderGauge('sleep', state.sleep);
+        renderGauge('robustness', state.robustness);
+
+        if (deltas) {
+          spawnFloatingDelta('caffeine', deltas.caffeine);
+          spawnFloatingDelta('sleep', deltas.sleep);
+          spawnFloatingDelta('robustness', deltas.robustness);
+        }
+
+        if (state.traits.length > 0) {
+          el.traitsRow.style.display = 'flex';
+          el.traitsRow.innerHTML = '';
+          state.traits.forEach((t) => {
+            const meta = TRAIT_META[t] || { label: t, bad: false };
+            const chip = document.createElement('span');
+            chip.className = 'trait-chip' + (meta.bad ? ' bad' : '');
+            chip.textContent = `[${meta.label}]`;
+            el.traitsRow.appendChild(chip);
+          });
+        } else {
+          el.traitsRow.style.display = 'none';
+        }
+      }
+
+      /* ===================================================================
+         TYPEWRITER (cleanly cancellable, instant skip supported)
+         =================================================================== */
+      function stopTypewriter(finishText = false) {
+        if (state.typingTimer) {
+          window.clearInterval(state.typingTimer);
+          state.typingTimer = null;
+        }
+        if (finishText && state.typingTargetEl) {
+          state.typingTargetEl.textContent = state.typingFullText;
+        }
+        state.isTyping = false;
+      }
+
+      function startTypewriter(targetEl, text) {
+        stopTypewriter(false);
+        state.typingFullText = text;
+        state.typingTargetEl = targetEl;
+        state.isTyping = true;
+        targetEl.textContent = '';
+
+        let idx = 0;
+        const step = 2;
+        state.typingTimer = window.setInterval(() => {
+          idx += step;
+          if (idx >= text.length) {
+            targetEl.textContent = text;
+            stopTypewriter(false);
+          } else {
+            targetEl.textContent = text.slice(0, idx);
+            const cur = document.createElement('span');
+            cur.className = 'typing-cursor';
+            targetEl.appendChild(cur);
+          }
+        }, 18);
+      }
+
+      /* ===================================================================
+         TITLE SCREEN & CLASS SELECTION
+         =================================================================== */
+      function renderClasses() {
+        el.classList.innerHTML = '';
+        CLASSES.forEach((cls, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'class-btn' + (idx === state.selectedClassIndex ? ' selected' : '');
+
+          const top = document.createElement('div');
+          top.className = 'class-name';
+          const titleSpan = document.createElement('span');
+          titleSpan.textContent = `${idx + 1}. ${cls.name}`;
+          const statsSpan = document.createElement('span');
+          statsSpan.className = 'class-stats';
+          statsSpan.textContent = `CAF:${cls.caffeine} SOM:${cls.sleep} ROB:${cls.robustness}`;
+          top.appendChild(titleSpan);
+          top.appendChild(statsSpan);
+
+          const quote = document.createElement('div');
+          quote.className = 'class-quote';
+          quote.textContent = cls.quote;
+
+          btn.appendChild(top);
+          btn.appendChild(quote);
+          btn.addEventListener('click', () => {
+            sfx.play('blip');
+            state.selectedClassIndex = idx;
+            renderClasses();
+          });
+          el.classList.appendChild(btn);
+        });
+      }
+
+      function updateDexCounts() {
+        const unlocked = loadUnlockedEndings().length;
+        const total = Object.keys(ENDINGS).length;
+        el.btnDex.textContent = `[FINS: ${unlocked}/${total}]`;
+        el.titleDexCount.textContent = `${unlocked}/${total}`;
+        el.dexHeaderTitle.textContent = `COLLECTION DES FINS (${unlocked}/${total})`;
+      }
+
+      /* ===================================================================
+         DECK GENERATION (guarantees both prompt events + rich variety)
+         =================================================================== */
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function buildSemesterDeck() {
+        const stataCrash = EVENTS.find((e) => e.id === 'stata_crash');
+        const blocus = EVENTS.find((e) => e.id === 'blocus');
+        const endogeneity = EVENTS.find((e) => e.id === 'endogeneity');
+
+        const act1Pool = shuffle(EVENTS.filter((e) => e.act === 1 && !e.guaranteed));
+        const act2Pool = shuffle(EVENTS.filter((e) => e.act === 2 && !e.guaranteed));
+        const act3Pool = shuffle(EVENTS.filter((e) => e.act === 3 && !e.guaranteed));
+
+        // Act I: weeks 1-4 (include guaranteed stata_crash & blocus + 2 random Act I events)
+        const act1 = shuffle([stataCrash, blocus, ...act1Pool.slice(0, 2)]);
+
+        // Act II: weeks 5-8 (include endogeneity among weeks 5-8)
+        const act2 = act2Pool.slice(0, 3);
+        const endoSlot = Math.floor(Math.random() * 4);
+        act2.splice(endoSlot, 0, endogeneity);
+
+        // Act III: weeks 9-11 (3 events)
+        const act3 = act3Pool.slice(0, 3);
+
+        // Week 12: Boss event
+        return [...act1, ...act2, ...act3, BOSS_EVENT];
+      }
+
+      /* ===================================================================
+         RUN LIFECYCLE
+         =================================================================== */
+      function startNewGame() {
+        const rawName = (el.inputName.value || '').trim();
+        state.playerName = rawName.slice(0, 20) || 'Edmond';
+        const cls = CLASSES[state.selectedClassIndex] || CLASSES[0];
+
+        state.week = 1;
+        state.caffeine = cls.caffeine;
+        state.sleep = cls.sleep;
+        state.robustness = cls.robustness;
+        state.traits = cls.startTrait ? [cls.startTrait] : [];
+        state.deck = buildSemesterDeck();
+        state.currentEvent = null;
+        state.selectedChoiceIndex = 0;
+        state.lastDeltas = null;
+        state.lastEnding = null;
+        state.log = [];
+
+        sfx.play('confirm');
+        loadCurrentTurn();
+      }
+
+      function loadCurrentTurn() {
+        const ev = state.deck[state.week - 1];
+        if (!ev) {
+          resolveEnding(computeSurvivalEnding('rigor'));
+          return;
+        }
+        state.currentEvent = ev;
+        state.selectedChoiceIndex = 0;
+        showScreen('event');
+        renderHud(null);
+
+        el.eventIcon.textContent = ev.icon;
+        el.eventTag.textContent = ev.tag;
+        el.eventTitle.textContent = ev.title;
+        startTypewriter(el.eventStory, ev.text);
+
+        renderChoices();
+      }
+
+      function renderChoices() {
+        const ev = state.currentEvent;
+        if (!ev) return;
+        el.choicesList.innerHTML = '';
+
+        ev.choices.forEach((choice, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn' + (idx === state.selectedChoiceIndex ? ' active' : '');
+
+          const keySpan = document.createElement('span');
+          keySpan.className = 'choice-key';
+          keySpan.textContent = `[${idx + 1}]`;
+
+          const textSpan = document.createElement('span');
+          textSpan.textContent = choice.label;
+
+          if (choice.requiresTrait && state.traits.includes(choice.requiresTrait)) {
+            const badge = document.createElement('span');
+            badge.className = 'choice-meta';
+            badge.textContent = `★ ${choice.traitBonusLabel || choice.requiresTrait}`;
+            textSpan.appendChild(badge);
+          }
+
+          btn.appendChild(keySpan);
+          btn.appendChild(textSpan);
+
+          btn.addEventListener('mouseenter', () => {
+            if (state.selectedChoiceIndex !== idx) {
+              state.selectedChoiceIndex = idx;
+              updateChoiceHighlight();
+            }
+          });
+          btn.addEventListener('click', () => {
+            chooseOption(idx);
+          });
+
+          el.choicesList.appendChild(btn);
+        });
+      }
+
+      function updateChoiceHighlight() {
+        const buttons = el.choicesList.querySelectorAll('.choice-btn');
+        buttons.forEach((b, idx) => {
+          b.classList.toggle('active', idx === state.selectedChoiceIndex);
+        });
+      }
+
+      function chooseOption(idx) {
+        if (state.screen !== 'event' || !state.currentEvent) return;
+        stopTypewriter(true);
+
+        const ev = state.currentEvent;
+        const choice = ev.choices[idx];
+        if (!choice) return;
+
+        const hasTraitBonus = Boolean(choice.requiresTrait && state.traits.includes(choice.requiresTrait));
+        const delta = hasTraitBonus && choice.traitDelta ? choice.traitDelta : choice.delta;
+        const msg = hasTraitBonus && choice.traitOutcome ? choice.traitOutcome : choice.outcome;
+
+        state.caffeine = Math.max(0, Math.min(100, state.caffeine + delta.caffeine));
+        state.sleep = Math.max(0, Math.min(100, state.sleep + delta.sleep));
+        state.robustness = Math.max(0, Math.min(100, state.robustness + delta.robustness));
+
+        let gainedTrait = null;
+        if (choice.addTrait && !state.traits.includes(choice.addTrait)) {
+          state.traits.push(choice.addTrait);
+          gainedTrait = choice.addTrait;
+        }
+
+        state.log.push({
+          week: state.week,
+          event: ev.title,
+          choice: choice.label,
+          delta: { ...delta },
+          gainedTrait
+        });
+
+        const netScore = delta.robustness + (delta.sleep > 0 ? 3 : 0) - (delta.caffeine >= 20 ? 3 : 0);
+        sfx.play(netScore >= 6 ? 'good' : (delta.robustness < 0 ? 'bad' : 'confirm'));
+
+        state.lastDeltas = { ...delta, bossStyle: choice.bossStyle || null, gainedTrait };
+        showOutcomeScreen(msg, delta, gainedTrait);
+      }
+
+      function checkImmediateDeath() {
+        if (state.caffeine >= 100) return 'overdose';
+        if (state.caffeine <= 0) return 'burnout_caffeine';
+        if (state.sleep <= 0) return 'burnout_sleep';
+        if (state.robustness <= 0) return 'redoublement';
+        return null;
+      }
+
+      function showOutcomeScreen(text, delta, gainedTrait) {
+        showScreen('outcome');
+        renderHud(delta);
+
+        el.deltaSummary.innerHTML = '';
+        const items = [
+          { label: 'CAF', val: delta.caffeine, invertGood: false },
+          { label: 'SOM', val: delta.sleep, invertGood: false },
+          { label: 'ROB', val: delta.robustness, invertGood: false }
+        ];
+
+        items.forEach((it) => {
+          const span = document.createElement('span');
+          const sign = it.val > 0 ? '+' : '';
+          let cls = 'delta-badge';
+          if (it.val > 0) cls += ' pos';
+          if (it.val < 0) cls += ' neg';
+          span.className = cls;
+          span.textContent = `${it.label} ${sign}${it.val}`;
+          el.deltaSummary.appendChild(span);
+        });
+
+        if (gainedTrait) {
+          const meta = TRAIT_META[gainedTrait] || { label: gainedTrait };
+          const span = document.createElement('span');
+          span.className = 'delta-badge pos';
+          span.textContent = `+ TRAIT: ${meta.label}`;
+          el.deltaSummary.appendChild(span);
+        }
+
+        const death = checkImmediateDeath();
+        if (death) {
+          el.btnNextTurn.textContent = 'VOIR LE VERDICT [A / ENTRÉE] ▶';
+        } else if (state.week >= state.maxWeeks) {
+          el.btnNextTurn.textContent = 'DÉLIBÉRATION DU JURY [A / ENTRÉE] ▶';
+        } else {
+          el.btnNextTurn.textContent = `SEMAINE ${String(state.week + 1).padStart(2, '0')} [A / ENTRÉE] ▶`;
+        }
+
+        startTypewriter(el.outcomeText, text);
+      }
+
+      function advanceAfterOutcome() {
+        if (state.screen !== 'outcome') return;
+        if (state.isTyping) {
+          stopTypewriter(true);
+          return;
+        }
+
+        const death = checkImmediateDeath();
+        if (death) {
+          if (death === 'burnout_caffeine') {
+            resolveEnding('burnout', "Ton niveau de caféine est tombé à 0. Ton métabolisme a interprété l'absence d'espresso comme un ordre de mise en hibernation immédiate devant Stata.");
+          } else if (death === 'burnout_sleep') {
+            resolveEnding('burnout');
+          } else {
+            resolveEnding(death);
+          }
+          return;
+        }
+
+        if (state.week >= state.maxWeeks) {
+          const bossStyle = state.lastDeltas ? state.lastDeltas.bossStyle : 'rigor';
+          resolveEnding(computeSurvivalEnding(bossStyle));
+          return;
+        }
+
+        state.week += 1;
+        sfx.play('blip');
+        loadCurrentTurn();
+      }
+
+      function computeSurvivalEnding(bossStyle) {
+        const rob = state.robustness;
+        const pHacker = state.traits.includes('P_HACKER');
+        const hasIv = state.traits.includes('IV_SOLIDE');
+
+        if (!pHacker && ((rob >= 85 && bossStyle === 'rigor') || (hasIv && rob >= 82 && bossStyle !== 'bluff'))) {
+          return 'nobel';
+        }
+        if (!pHacker && rob >= 70) {
+          return 'these';
+        }
+        if (pHacker && rob >= 60) {
+          return 'scandale';
+        }
+        if (rob >= 45) {
+          return 'conseil';
+        }
+        return 'passable';
+      }
+
+      function resolveEnding(endingId, customEpilogue) {
+        const ending = ENDINGS[endingId] || ENDINGS.passable;
+        state.lastEnding = ending;
+        saveUnlockedEnding(ending.id);
+        updateDexCounts();
+
+        const isDeath = ending.id === 'redoublement' || ending.id === 'overdose' || ending.id === 'burnout';
+        sfx.play(isDeath ? 'gameover' : 'victory');
+
+        showScreen('ending');
+        el.endingArt.textContent = ending.art;
+        el.endingBadge.textContent = ending.badge;
+        el.endingTitle.textContent = ending.title;
+        const rawEpilogue = customEpilogue || ending.epilogue;
+        el.endingEpilogue.textContent = `${state.playerName} — ${rawEpilogue}`;
+
+        el.endingStats.innerHTML = '';
+        const stats = [
+          { label: 'SEMAINE', val: `${state.week}/12` },
+          { label: 'CAFÉINE', val: `${state.caffeine}` },
+          { label: 'SOMMEIL', val: `${state.sleep}` },
+          { label: 'ROBUST.', val: `${state.robustness}` }
+        ];
+        stats.forEach((s) => {
+          const cell = document.createElement('div');
+          cell.className = 'stat-cell';
+          const strong = document.createElement('strong');
+          strong.textContent = s.val;
+          const lbl = document.createElement('span');
+          lbl.textContent = s.label;
+          cell.appendChild(strong);
+          cell.appendChild(lbl);
+          el.endingStats.appendChild(cell);
+        });
+      }
+
+      function copyScoreSummary() {
+        if (!state.lastEnding) return;
+        const unlockedCount = loadUnlockedEndings().length;
+        const traitsText = state.traits.length ? state.traits.join(', ') : 'Aucun';
+        const text = [
+          `🎓 Survie en Master d'Éco — Bilan de ${state.playerName}`,
+          `Fin débloquée : ${state.lastEnding.title}`,
+          `Semaine atteinte : ${state.week}/12 | Fins : ${unlockedCount}/8`,
+          `☕ Caféine : ${state.caffeine} | 💤 Sommeil : ${state.sleep} | 📊 Robustesse : ${state.robustness}`,
+          `Traits : ${traitsText}`
+        ].join('\n');
+
+        const done = () => {
+          sfx.play('good');
+          el.btnCopyScore.textContent = '✓ COPIÉ !';
+          window.setTimeout(() => {
+            el.btnCopyScore.textContent = '📋 COPIER BILAN';
+          }, 1800);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+
+      function fallbackCopy(text, onDone) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          onDone();
+        } catch (_) {
+          el.btnCopyScore.textContent = 'COPIER MANUEL';
+        }
+      }
+
+      /* ===================================================================
+         OVERLAYS: ENDINGS DEX & JOURNAL LOG
+         =================================================================== */
+      function openDex() {
+        closeLog(true);
+        sfx.play('blip');
+        const unlocked = loadUnlockedEndings();
+        updateDexCounts();
+        el.dexGrid.innerHTML = '';
+
+        Object.values(ENDINGS).forEach((ending) => {
+          const isUnlocked = unlocked.includes(ending.id);
+          const item = document.createElement('div');
+          item.className = 'dex-item' + (isUnlocked ? ' unlocked' : '');
+
+          const head = document.createElement('div');
+          head.className = 'dex-item-head';
+          const left = document.createElement('span');
+          left.textContent = isUnlocked ? ending.title : '??? [FIN VERROUILLÉE]';
+          const right = document.createElement('span');
+          right.textContent = isUnlocked ? '✓' : '🔒';
+          head.appendChild(left);
+          head.appendChild(right);
+
+          const desc = document.createElement('div');
+          desc.textContent = isUnlocked
+            ? ending.shortDesc
+            : `Indice : ${ending.shortDesc}`;
+
+          item.appendChild(head);
+          item.appendChild(desc);
+          el.dexGrid.appendChild(item);
+        });
+
+        el.overlayDex.classList.add('open');
+      }
+
+      function closeDex(silent = false) {
+        if (!silent && el.overlayDex.classList.contains('open')) sfx.play('blip');
+        el.overlayDex.classList.remove('open');
+      }
+
+      function openLog() {
+        closeDex(true);
+        sfx.play('blip');
+        el.logList.innerHTML = '';
+
+        if (state.log.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'log-entry';
+          empty.textContent = "Aucune décision enregistrée pour le moment. Lance le semestre pour remplir ton journal de recherche.";
+          el.logList.appendChild(empty);
+        } else {
+          state.log.slice().reverse().forEach((entry) => {
+            const row = document.createElement('div');
+            row.className = 'log-entry';
+            const head = document.createElement('strong');
+            head.textContent = `SEM ${String(entry.week).padStart(2, '0')} — ${entry.event}`;
+            const body = document.createElement('div');
+            body.textContent = `↳ ${entry.choice} (CAF ${entry.delta.caffeine >= 0 ? '+' : ''}${entry.delta.caffeine}, SOM ${entry.delta.sleep >= 0 ? '+' : ''}${entry.delta.sleep}, ROB ${entry.delta.robustness >= 0 ? '+' : ''}${entry.delta.robustness})`;
+            row.appendChild(head);
+            row.appendChild(body);
+            el.logList.appendChild(row);
+          });
+        }
+
+        el.overlayLog.classList.add('open');
+      }
+
+      function closeLog(silent = false) {
+        if (!silent && el.overlayLog.classList.contains('open')) sfx.play('blip');
+        el.overlayLog.classList.remove('open');
+      }
+
+      function resetToTitle() {
+        stopTypewriter(false);
+        closeDex(true);
+        closeLog(true);
+        sfx.play('blip');
+        showScreen('title');
+        renderClasses();
+        updateDexCounts();
+      }
+
+      /* ===================================================================
+         UNIFIED INPUT HANDLERS (Keyboard + Game Boy buttons)
+         =================================================================== */
+      function handleConfirmA() {
+        if (el.overlayDex.classList.contains('open')) {
+          closeDex();
+          return;
+        }
+        if (el.overlayLog.classList.contains('open')) {
+          closeLog();
+          return;
+        }
+        if (state.screen === 'title') {
+          startNewGame();
+        } else if (state.screen === 'event') {
+          if (state.isTyping) {
+            stopTypewriter(true);
+          } else {
+            chooseOption(state.selectedChoiceIndex);
+          }
+        } else if (state.screen === 'outcome') {
+          advanceAfterOutcome();
+        } else if (state.screen === 'ending') {
+          resetToTitle();
+        }
+      }
+
+      function handleCancelB() {
+        if (el.overlayDex.classList.contains('open')) {
+          closeDex();
+          return;
+        }
+        if (el.overlayLog.classList.contains('open')) {
+          closeLog();
+          return;
+        }
+        if (state.isTyping) {
+          stopTypewriter(true);
+        }
+      }
+
+      function handleNav(dir) {
+        if (el.overlayDex.classList.contains('open') || el.overlayLog.classList.contains('open')) return;
+        if (state.screen === 'title') {
+          state.selectedClassIndex = (state.selectedClassIndex + dir + CLASSES.length) % CLASSES.length;
+          sfx.play('blip');
+          renderClasses();
+        } else if (state.screen === 'event' && state.currentEvent) {
+          const len = state.currentEvent.choices.length;
+          state.selectedChoiceIndex = (state.selectedChoiceIndex + dir + len) % len;
+          sfx.play('blip');
+          updateChoiceHighlight();
+        }
+      }
+
+      /* ===================================================================
+         EVENT LISTENERS
+         =================================================================== */
+      el.btnTheme.addEventListener('click', toggleTheme);
+      el.btnSfx.addEventListener('click', toggleSfx);
+      el.btnDex.addEventListener('click', () => (el.overlayDex.classList.contains('open') ? closeDex() : openDex()));
+      el.btnTitleDex.addEventListener('click', openDex);
+      el.btnCloseDex.addEventListener('click', () => closeDex());
+      el.btnLog.addEventListener('click', () => (el.overlayLog.classList.contains('open') ? closeLog() : openLog()));
+      el.btnCloseLog.addEventListener('click', () => closeLog());
+      el.btnRestart.addEventListener('click', resetToTitle);
+
+      el.btnStart.addEventListener('click', startNewGame);
+      el.eventStory.addEventListener('click', () => stopTypewriter(true));
+      el.outcomeText.addEventListener('click', () => stopTypewriter(true));
+      el.btnNextTurn.addEventListener('click', advanceAfterOutcome);
+      el.btnPlayAgain.addEventListener('click', resetToTitle);
+      el.btnCopyScore.addEventListener('click', copyScoreSummary);
+
+      // Physical Game Boy buttons
+      el.gbUp.addEventListener('click', () => handleNav(-1));
+      el.gbDown.addEventListener('click', () => handleNav(1));
+      el.gbLeft.addEventListener('click', () => (el.overlayLog.classList.contains('open') ? closeLog() : openLog()));
+      el.gbRight.addEventListener('click', () => (el.overlayDex.classList.contains('open') ? closeDex() : openDex()));
+      el.gbA.addEventListener('click', handleConfirmA);
+      el.gbB.addEventListener('click', handleCancelB);
+      el.gbSelect.addEventListener('click', toggleTheme);
+      el.gbStart.addEventListener('click', () => (el.overlayDex.classList.contains('open') ? closeDex() : openDex()));
+
+      // Keyboard controls
+      document.addEventListener('keydown', (e) => {
+        const isInputFocused = document.activeElement === el.inputName;
+        if (isInputFocused) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            el.inputName.blur();
+            startNewGame();
+          }
+          return;
+        }
+
+        if (e.key === 'Escape') {
+          closeDex();
+          closeLog();
+          return;
+        }
+
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          handleNav(-1);
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          handleNav(1);
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleConfirmA();
+        } else if (e.key === '1' || e.key === '2' || e.key === '3') {
+          const idx = Number(e.key) - 1;
+          if (state.screen === 'title' && CLASSES[idx]) {
+            state.selectedClassIndex = idx;
+            sfx.play('blip');
+            renderClasses();
+          } else if (state.screen === 'event' && state.currentEvent && state.currentEvent.choices[idx]) {
+            chooseOption(idx);
+          }
+        }
+      });
+
+      /* ===================================================================
+         INITIALIZE
+         =================================================================== */
+      applyTheme(state.theme);
+      updateSfxButton();
+      initGiftFromUrl();
+      renderClasses();
+      updateDexCounts();
+      showScreen('title');
+    })();
+  </script>
+</body>
+</html>
