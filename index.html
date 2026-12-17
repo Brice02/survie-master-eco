@@ -1682,8 +1682,8 @@
         },
         {
           id: 'noctambule',
-          name: 'Noctambule Stata/R',
-          quote: '« À 3h du mat, les p-values cèdent. »',
+          name: 'Noctambule Python / Projet ML',
+          quote: '« À 3h du mat, mon XGBoost et mes p-values cèdent. »',
           caffeine: 70,
           sleep: 40,
           robustness: 55,
@@ -1710,13 +1710,15 @@
         sleep:  "z Z z\n(-.-)\nDOZE ",
         stats:  "p=.05\n *** \n OLS ",
         jury:   "O O O\n|===|\nJURY ",
-        blocus: "XXXXX\n|FAC|\nBLOC."
+        blocus: "XXXXX\n|FAC|\nBLOC.",
+        ml:     "ML.py\n[99%]\nLEAK!"
       };
 
       /* Guaranteed events:
          - "stata_crash" (Act I)
          - "blocus" (Act I)
          - "endogeneity" (Act II)
+         - "projet_ml" (Act III)
       */
       const EVENTS = [
         {
@@ -2266,6 +2268,33 @@
               outcome: "Ça passe de loin, en plissant les yeux."
             }
           ]
+        },
+        {
+          id: 'projet_ml',
+          act: 3,
+          guaranteed: true,
+          tag: 'PROJET ML',
+          icon: ICONS.ml,
+          title: 'Projet ML : fuite de données la veille du rendu',
+          text: "Minuit passé. Ton notebook XGBoost affiche un R² miraculeux de 0,994 en validation croisée... jusqu'à ce que tu réalises que tu as normalisé sur tout le dataset et laissé une variable future dans les features. Soutenance du projet ML demain matin.",
+          choices: [
+            {
+              label: 'Corriger le data leakage, refaire un split temporel propre et réentraîner toute la nuit',
+              delta: { caffeine: 16, sleep: -14, robustness: 16 },
+              outcome: "Le R² redescend à un honnête 0,68, mais ton pipeline scikit-learn est propre, sans fuite temporelle, et reproductible."
+            },
+            {
+              label: 'Basculer sur une régression Ridge/Lasso bien régularisée et expliquer le compromis biais-variance',
+              delta: { caffeine: 6, sleep: -6, robustness: 12 },
+              outcome: "Moins spectaculaire qu'un gros boosting, mais interprétable, rapide et sans aucun overfitting. Le prof de ML apprécie."
+            },
+            {
+              label: 'Laisser le R² à 0,994 dans les slides en espérant que le prof ne lise pas le notebook',
+              delta: { caffeine: 2, sleep: 6, robustness: -12 },
+              addTrait: 'P_HACKER',
+              outcome: "Tu dors tôt avec un joli 0,994 sur ta slide 4, en priant pour qu'on ne te demande pas l'importance des variables."
+            }
+          ]
         }
       ];
 
@@ -2692,6 +2721,7 @@
         const stataCrash = EVENTS.find((e) => e.id === 'stata_crash');
         const blocus = EVENTS.find((e) => e.id === 'blocus');
         const endogeneity = EVENTS.find((e) => e.id === 'endogeneity');
+        const projetMl = EVENTS.find((e) => e.id === 'projet_ml');
 
         const act1Pool = shuffle(EVENTS.filter((e) => e.act === 1 && !e.guaranteed));
         const act2Pool = shuffle(EVENTS.filter((e) => e.act === 2 && !e.guaranteed));
@@ -2705,8 +2735,8 @@
         const endoSlot = Math.floor(Math.random() * 4);
         act2.splice(endoSlot, 0, endogeneity);
 
-        // Act III: weeks 9-11 (3 events)
-        const act3 = act3Pool.slice(0, 3);
+        // Act III: weeks 9-11 (include guaranteed projet_ml + 2 random Act III events)
+        const act3 = shuffle([projetMl, ...act3Pool.slice(0, 2)]);
 
         // Week 12: Boss event
         return [...act1, ...act2, ...act3, BOSS_EVENT];
